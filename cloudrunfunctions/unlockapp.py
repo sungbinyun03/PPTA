@@ -163,7 +163,7 @@ def unlockApp(req: https_fn.Request) -> https_fn.Response:
     except Exception as e:
         print(f"Error writing audit log for UID [{uid}]: {e}")
 
-    coach_name = "Your coach"
+    coach_name = "Your Peer"
     try:
         coach_snap = db.collection("users").document(coach).get()
         if coach_snap.exists:
@@ -204,7 +204,7 @@ def unlockApp(req: https_fn.Request) -> https_fn.Response:
         return _command_ok(cmd_id, "no-token")
 
     # The title is the coach's full name; the body says what they did.
-    coach_full = " ".join(coach_name.split()) or "Your coach"
+    coach_full = " ".join(coach_name.split()) or "Your Peer"
 
     if ALERT_PUSH:
         apns = messaging.APNSConfig(

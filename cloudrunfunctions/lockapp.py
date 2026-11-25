@@ -111,7 +111,7 @@ def lockApp(req: https_fn.Request) -> https_fn.Response:
     except Exception as e:
         print(f"Error writing audit log: {e}")
 
-    coach_name = "Your coach"
+    coach_name = "Your Peer"
     try:
         coach_snap = db.collection("users").document(coach).get()
         if coach_snap.exists:
@@ -158,7 +158,7 @@ def lockApp(req: https_fn.Request) -> https_fn.Response:
         return _command_ok(cmd_id, "no-token")
 
     # The title is the coach's full name; the body says what they did.
-    coach_full = " ".join(coach_name.split()) or "Your coach"
+    coach_full = " ".join(coach_name.split()) or "Your Peer"
 
     if ALERT_PUSH:
         apns = messaging.APNSConfig(
@@ -172,7 +172,7 @@ def lockApp(req: https_fn.Request) -> https_fn.Response:
                 aps=messaging.Aps(
                     alert=messaging.ApsAlert(
                         title=coach_full,
-                        body=f"Locked your apps 🔒 \u201c{note}\u201d" if note else "Locked your apps 🔒 Head to a coach's profile to ask for 10 more minutes.",
+                        body=f"Locked your apps 🔒 \u201c{note}\u201d" if note else "Locked your apps 🔒 Head to a Peer's profile to ask for 10 more minutes.",
                     ),
                     sound="default",
                     content_available=True,

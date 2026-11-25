@@ -58,11 +58,36 @@ async function areFriends(a, b) {
   return !q2.empty;
 }
 
-function requireRole(role, res) {
-  if (role === "coach" || role === "trainee") return role;
+// Peers (2026-11-22): coach and trainee are gone from the app. A peer link is stored as a mutual
+// coach + trainee link (each in the other's coachIds AND traineeIds), so lock auth, push fan-out,
+// badge counts and account deletion work unchanged. New builds send role "peer"; builds before
+// peers still send "coach" / "trainee", and every role is treated as peer.
+const ROLES = new Set(["peer", "coach", "trainee"]);
+const PEER_LIMIT = 10;
 
-  json(res, 400, { error: "Invalid role. Must be 'coach' or 'trainee'." });
+function requireRole(role, res) {
+  if (ROLES.has(role)) return role;
+
+  json(res, 400, { error: "Invalid role. Must be 'peer'." });
   return null;
+}
+
+/// Everyone linked to this user either way: coachIds ∪ traineeIds.
+function peerIdsOf(settingsSnap) {
+  if (!settingsSnap || !settingsSnap.exists) return new Set();
+  const coachIds = settingsSnap.get("coachIds") || [];
+  const traineeIds = settingsSnap.get("traineeIds") || [];
+  return new Set([...coachIds, ...traineeIds]);
+}
+
+/// The four array entries that make two users peers (both arrays on both sides).
+function peerLinkWrites(a, b, op) {
+  const fv = admin.firestore.FieldValue;
+  const f = op === "add" ? fv.arrayUnion : fv.arrayRemove;
+  return [
+    [settingsRef(a), { coachIds: f(b), traineeIds: f(b) }],
+    [settingsRef(b), { coachIds: f(a), traineeIds: f(a) }],
+  ];
 }
 
 function requestId(requesterId, targetId, role) {
@@ -85,17 +110,89 @@ function roleRequestIdsForCoaching(coachUid, traineeUid) {
   ];
 }
 
-/// Every request doc that could exist between two users, in either direction.
+/// Every request doc that could exist between two users, in either direction (peer requests and
+/// the coach / trainee ones older builds create).
 function roleRequestIdsBetween(a, b) {
   return [
+    requestId(a, b, "peer"),
+    requestId(b, a, "peer"),
     ...roleRequestIdsForCoaching(a, b),
     ...roleRequestIdsForCoaching(b, a),
   ];
 }
 
+/// A pending request from `from` to `to`, any role, or null. Lets "Add as Peer" accept the other
+/// person's request instead of creating a second one.
+async function pendingRequestBetween(from, to) {
+  for (const role of ROLES) {
+    const id = requestId(from, to, role);
+    const snap = await db.collection("roleRequests").doc(id).get();
+    if (snap.exists && snap.get("status") === "pending") return id;
+  }
+  return null;
+}
+
+/// Accepts a pending request (any role) as a peer link. Shared by acceptRoleRequest and by a
+/// createRoleRequest that meets the other person's pending request. Returns { requesterId, role }.
+async function acceptAsPeers(id, uid) {
+  const ref = db.collection("roleRequests").doc(id);
+  let requesterId = null;
+  let role = null;
+
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new Error("NOT_FOUND");
+
+    requesterId = snap.get("requesterId");
+    const targetId = snap.get("targetId");
+    role = snap.get("role");
+
+    if (targetId !== uid) throw new Error("FORBIDDEN");
+    if (snap.get("status") !== "pending") throw new Error("NOT_PENDING");
+    if (!ROLES.has(role)) throw new Error("BAD_ROLE");
+    if (!(await areFriends(requesterId, targetId))) throw new Error("NOT_FRIENDS");
+
+    // Cap, counted before this link. Already peers (an old build's second role) doesn't count.
+    const [mine, theirs] = await Promise.all([tx.get(settingsRef(uid)), tx.get(settingsRef(requesterId))]);
+    const myPeers = peerIdsOf(mine);
+    const theirPeers = peerIdsOf(theirs);
+    if (!myPeers.has(requesterId) && myPeers.size >= PEER_LIMIT) throw new Error("PEER_LIMIT_SELF");
+    if (!theirPeers.has(uid) && theirPeers.size >= PEER_LIMIT) throw new PeerLimitError(requesterId);
+
+    for (const [docRef, data] of peerLinkWrites(uid, requesterId, "add")) {
+      tx.set(docRef, data, { merge: true });
+    }
+    tx.update(ref, {
+      status: "accepted",
+      resolvedAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+  });
+
+  const acceptorName = await getUserName(uid);
+  const requesterToken = await getFcmToken(requesterId);
+  await sendAlertPush(requesterToken, {
+    type: "roleRequestAccepted",
+    acceptorId: uid,
+    acceptorName: acceptorName || "Your Friend",
+    role,
+  }, "Peer Request",
+  `${fullName(acceptorName, "Your Friend")} accepted your Peer request! 🎉`,
+  `roleAcc-${id}`, await badgeCountFor(db, requesterId));
+
+  return { requesterId, role };
+}
+
+/// The other person is at the cap; carries their uid so the error can name them.
+class PeerLimitError extends Error {
+  constructor(otherId) {
+    super("PEER_LIMIT_OTHER");
+    this.otherId = otherId;
+  }
+}
+
 const LOCKED_STATUSES = new Set(["cutOff", "snoozedLock"]);
 
-/// Blocks removing one of your own coaches while you are shielded.
+/// Blocks removing one of your peers while you are shielded.
 ///
 /// The shield lives in ManagedSettings on the trainee's device and survives the
 /// relationship being deleted, so dropping your last coach while cut off does not
@@ -213,14 +310,9 @@ async function sendRelationshipsChanged(uid) {
 /// doc. Used to detect a stale `accepted` doc whose relationship was already removed
 /// (or was never mirrored into the arrays), so createRoleRequest can self-heal instead
 /// of rejecting the pair forever with ALREADY_ACCEPTED.
-///   role "coach"   -> uid coaches target -> target must be in uid.traineeIds
-///   role "trainee" -> uid is trainee of target -> target must be in uid.coachIds
-function acceptedRelationshipHolds(mySettingsSnap, targetId, role) {
-  const traineeIds = (mySettingsSnap.exists && mySettingsSnap.get("traineeIds")) || [];
-  const coachIds = (mySettingsSnap.exists && mySettingsSnap.get("coachIds")) || [];
-  return role === "coach"
-    ? traineeIds.includes(targetId)
-    : coachIds.includes(targetId);
+/// Every role is a peer link now, so any link between the two backs it.
+function acceptedRelationshipHolds(mySettingsSnap, targetId) {
+  return peerIdsOf(mySettingsSnap).has(targetId);
 }
 
 /// Every friendship doc between the pair, split by direction (any status). Reads through `tx`
@@ -243,10 +335,10 @@ async function sendFriendAcceptedPush(requesterId, acceptorId, acceptorName, fri
   await sendAlertPush(await getFcmToken(requesterId), {
     type: "friendRequestAccepted",
     acceptorId,
-    acceptorName: acceptorName || "Your friend",
+    acceptorName: acceptorName || "Your Friend",
     friendshipId,
   }, "Friend Request",
-  `${fullName(acceptorName, "Your friend")} accepted your friend request! 🎉`,
+  `${fullName(acceptorName, "Your Friend")} accepted your Friend request! 🎉`,
   `friendAcc-${friendshipId}`, await badgeCountFor(db, requesterId));
 }
 
@@ -277,6 +369,19 @@ functions.http("roleRequests", async (req, res) => {
         return json(res, 412, { error: "Role requests require an accepted friendship" });
       }
 
+      // They already asked: adding them accepts theirs.
+      const theirs = await pendingRequestBetween(targetId, uid);
+      if (theirs) {
+        await acceptAsPeers(theirs, uid);
+        return json(res, 200, { id: theirs, accepted: true });
+      }
+
+      const [mySnap, targetSnap] = await Promise.all([settingsRef(uid).get(), settingsRef(targetId).get()]);
+      const myPeers = peerIdsOf(mySnap);
+      if (myPeers.has(targetId)) throw new Error("ALREADY_ACCEPTED");
+      if (myPeers.size >= PEER_LIMIT) throw new Error("PEER_LIMIT_SELF");
+      if (peerIdsOf(targetSnap).size >= PEER_LIMIT) throw new PeerLimitError(targetId);
+
       const id = requestId(uid, targetId, role);
       const ref = db.collection("roleRequests").doc(id);
 
@@ -293,7 +398,7 @@ functions.http("roleRequests", async (req, res) => {
             // otherwise block this pair+role forever. Reads stay before the write below,
             // as Firestore transactions require.
             const mySnap = await tx.get(settingsRef(uid));
-            if (acceptedRelationshipHolds(mySnap, targetId, role)) {
+            if (acceptedRelationshipHolds(mySnap, targetId)) {
               throw new Error("ALREADY_ACCEPTED");
             }
             // else: stale doc — fall through and overwrite it with a fresh pending request.
@@ -319,8 +424,8 @@ functions.http("roleRequests", async (req, res) => {
         requesterId: uid,
         requesterName: requesterName || "Someone",
         role,
-      }, role === "coach" ? "Coach Request" : "Trainee Request",
-      `${fullName(requesterName, "Someone")} wants to be your ${role}. 🤝`,
+      }, "Peer Request",
+      `${fullName(requesterName, "Someone")} wants to be your Peer. 🤝`,
       `roleReq-${id}`, await badgeCountFor(db, targetId));
 
       return json(res, 200, { id });
@@ -330,64 +435,7 @@ functions.http("roleRequests", async (req, res) => {
       const id = String(req.body.id || "");
       if (!id) return json(res, 400, { error: "id is required" });
 
-      const ref = db.collection("roleRequests").doc(id);
-      let requesterId = null;
-      let role = null;
-
-      await db.runTransaction(async (tx) => {
-        const snap = await tx.get(ref);
-        if (!snap.exists) throw new Error("NOT_FOUND");
-
-        requesterId = snap.get("requesterId");
-        const targetId = snap.get("targetId");
-        role = snap.get("role");
-        const status = snap.get("status");
-
-        if (targetId !== uid) throw new Error("FORBIDDEN");
-        if (status !== "pending") throw new Error("NOT_PENDING");
-        if (!(await areFriends(requesterId, targetId))) throw new Error("NOT_FRIENDS");
-
-        const requesterSettings = settingsRef(requesterId);
-        const targetSettings = settingsRef(targetId);
-
-        if (role === "coach") {
-          tx.set(targetSettings, {
-            coachIds: admin.firestore.FieldValue.arrayUnion(requesterId),
-          }, { merge: true });
-
-          tx.set(requesterSettings, {
-            traineeIds: admin.firestore.FieldValue.arrayUnion(targetId),
-          }, { merge: true });
-        } else if (role === "trainee") {
-          tx.set(targetSettings, {
-            traineeIds: admin.firestore.FieldValue.arrayUnion(requesterId),
-          }, { merge: true });
-
-          tx.set(requesterSettings, {
-            coachIds: admin.firestore.FieldValue.arrayUnion(targetId),
-          }, { merge: true });
-        } else {
-          throw new Error("BAD_ROLE");
-        }
-
-        tx.update(ref, {
-          status: "accepted",
-          resolvedAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-      });
-
-      const acceptorName = await getUserName(uid);
-      const requesterToken = await getFcmToken(requesterId);
-
-      await sendAlertPush(requesterToken, {
-        type: "roleRequestAccepted",
-        acceptorId: uid,
-        acceptorName: acceptorName || "Your friend",
-        role,
-      }, role === "coach" ? "Coach Request" : "Trainee Request",
-      `${fullName(acceptorName, "Your friend")} accepted your ${role} request! 🎉`,
-      `roleAcc-${id}`, await badgeCountFor(db, requesterId));
-
+      await acceptAsPeers(id, uid);
       return json(res, 200, { ok: true });
     }
 
@@ -495,7 +543,7 @@ functions.http("roleRequests", async (req, res) => {
             requesterName: myName || "Someone",
             friendshipId: result.id,
           }, "Friend Request",
-          `${fullName(myName, "Someone")} sent you a friend request. 👋`,
+          `${fullName(myName, "Someone")} sent you a Friend request. 👋`,
           `friendReq-${result.id}`, await badgeCountFor(db, targetId));
         } else {
           await sendFriendAcceptedPush(targetId, uid, myName, result.id);
@@ -560,52 +608,26 @@ functions.http("roleRequests", async (req, res) => {
     }
 
     if (action === "removeRoleRelationship") {
+      // Ends the peer link, both directions, whatever role an older build sends.
       const otherId = String(req.body.otherId || "");
-      const role = requireRole(req.body.role, res);
-      if (!role) return;
+      if (req.body.role !== undefined && !requireRole(req.body.role, res)) return;
 
       if (!otherId) return json(res, 400, { error: "otherId is required" });
       if (otherId === uid) return json(res, 400, { error: "Cannot remove yourself" });
 
       if (!(await areFriends(uid, otherId))) {
-        return json(res, 412, { error: "Must be friends to remove relationship" });
+        return json(res, 412, { error: "Must be Friends to remove relationship" });
       }
 
-      // role "trainee" means otherId coaches uid — i.e. uid is dropping one of their coaches.
-      if (role === "trainee") {
-        await assertNotRemovingCoachWhileLocked(uid, otherId);
-      }
-
-      // Which request docs produced this relationship.
-      const staleRequestIds = role === "coach"
-        ? roleRequestIdsForCoaching(uid, otherId)
-        : roleRequestIdsForCoaching(otherId, uid);
+      await assertNotRemovingCoachWhileLocked(uid, otherId);
 
       const batch = db.batch();
-      const a = settingsRef(uid);
-      const b = settingsRef(otherId);
-
-      if (role === "coach") {
-        batch.set(a, {
-          traineeIds: admin.firestore.FieldValue.arrayRemove(otherId),
-        }, { merge: true });
-
-        batch.set(b, {
-          coachIds: admin.firestore.FieldValue.arrayRemove(uid),
-        }, { merge: true });
-      } else {
-        batch.set(a, {
-          coachIds: admin.firestore.FieldValue.arrayRemove(otherId),
-        }, { merge: true });
-
-        batch.set(b, {
-          traineeIds: admin.firestore.FieldValue.arrayRemove(uid),
-        }, { merge: true });
+      for (const [docRef, data] of peerLinkWrites(uid, otherId, "remove")) {
+        batch.set(docRef, data, { merge: true });
       }
-
-      // Without this the pair can never re-request the same role: createRoleRequest
-      // sees the leftover "accepted" doc and returns ALREADY_ACCEPTED.
-      for (const id of staleRequestIds) {
+      // Without this the pair can never re-request: createRoleRequest would see the leftover
+      // "accepted" doc.
+      for (const id of roleRequestIdsBetween(uid, otherId)) {
         batch.delete(db.collection("roleRequests").doc(id));
       }
 
@@ -677,11 +699,18 @@ functions.http("roleRequests", async (req, res) => {
     if (msg === "NOT_FOUND") return json(res, 404, { error: "Not found" });
     if (msg === "FORBIDDEN") return json(res, 403, { error: "Forbidden" });
     if (msg === "NOT_PENDING") return json(res, 412, { error: "Not pending" });
-    if (msg === "NOT_FRIENDS") return json(res, 412, { error: "Not friends" });
-    if (msg === "ALREADY_FRIENDS") return json(res, 409, { error: "You're already friends." });
+    if (msg === "NOT_FRIENDS") return json(res, 412, { error: "Not Friends" });
+    if (msg === "ALREADY_FRIENDS") return json(res, 409, { error: "You're already Friends." });
     if (msg === "USER_NOT_FOUND") return json(res, 404, { error: "No user found." });
     if (msg === "LOCKED_BY_COACH") {
-      return json(res, 412, { error: "You can't remove a coach while your apps are locked." });
+      return json(res, 412, { error: "You can't remove a Peer while your apps are locked." });
+    }
+    if (msg === "PEER_LIMIT_SELF") {
+      return json(res, 412, { error: `You already have ${PEER_LIMIT} Peers.` });
+    }
+    if (msg === "PEER_LIMIT_OTHER") {
+      const name = String((await getUserName(e.otherId)) || "").trim().split(/\s+/)[0];
+      return json(res, 412, { error: `${name || "They"} already ${name ? "has" : "have"} ${PEER_LIMIT} Peers.` });
     }
 
     console.error("roleRequests unhandled error:", e);

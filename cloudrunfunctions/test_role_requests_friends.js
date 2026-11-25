@@ -1,7 +1,7 @@
 'use strict';
 
 // Run: node --test cloudrunfunctions/test_role_requests_friends.js
-// Covers the friend-request actions in role-requests.js against an in-memory Firestore. No
+// Covers the friend-request and peer actions in role-requests.js against an in-memory Firestore. No
 // node_modules in this repo, so the SDKs are stubbed at require time; nothing touches Firebase.
 
 const test = require('node:test');
@@ -34,10 +34,21 @@ function docRef(name, id) {
     id,
     _name: name,
     get: async () => snapOf(name, id),
-    set: async (data) => coll(name).set(id, { ...data }),
+    set: async (data, opts) => coll(name).set(id, applyWrite(opts && opts.merge ? coll(name).get(id) : undefined, data)),
     update: async (data) => coll(name).set(id, { ...coll(name).get(id), ...data }),
     delete: async () => coll(name).delete(id),
   };
+}
+
+// arrayUnion / arrayRemove sentinels, applied on (merge) set, like Firestore.
+function applyWrite(existing, data) {
+  const out = { ...(existing || {}) };
+  for (const [k, v] of Object.entries(data)) {
+    if (v && v.__op === 'union') out[k] = [...new Set([...(out[k] || []), v.v])];
+    else if (v && v.__op === 'remove') out[k] = (out[k] || []).filter((x) => x !== v.v);
+    else out[k] = v;
+  }
+  return out;
 }
 
 function query(name, filters) {
@@ -65,7 +76,7 @@ const fakeDb = {
     const writes = [];
     const tx = {
       get: async (refOrQuery) => refOrQuery.get(),
-      set: (ref, data) => writes.push(() => ref.set(data)),
+      set: (ref, data, opts) => writes.push(() => ref.set(data, opts)),
       update: (ref, data) => writes.push(() => ref.update(data)),
       delete: (ref) => writes.push(() => ref.delete()),
     };
@@ -73,14 +84,25 @@ const fakeDb = {
     for (const w of writes) await w();
     return out;
   },
-  batch: () => ({ set() {}, delete() {}, commit: async () => {} }),
+  batch: () => {
+    const writes = [];
+    return {
+      set: (ref, data, opts) => writes.push(() => ref.set(data, opts)),
+      delete: (ref) => writes.push(() => ref.delete()),
+      commit: async () => { for (const w of writes) await w(); },
+    };
+  },
 };
 
 const fakeAdmin = {
   apps: [1],
   initializeApp() {},
   firestore: Object.assign(() => fakeDb, {
-    FieldValue: { serverTimestamp: () => 'ts', arrayUnion: (v) => v, arrayRemove: (v) => v },
+    FieldValue: {
+      serverTimestamp: () => 'ts',
+      arrayUnion: (v) => ({ __op: 'union', v }),
+      arrayRemove: (v) => ({ __op: 'remove', v }),
+    },
   }),
   auth: () => ({ verifyIdToken: async (t) => ({ uid: t }) }), // token == uid in tests
   messaging: () => ({ send: async (m) => sent.push(m) }),
@@ -132,7 +154,7 @@ test('send creates a pending doc with an id field and pushes the requestee', asy
   assert.equal(sent[0].token, 'tok-bob');
   assert.equal(sent[0].data.type, 'friendRequestReceived');
   assert.equal(sent[0].apns.payload.aps.alert.title, 'Friend Request');
-  assert.equal(sent[0].apns.payload.aps.alert.body, 'Alice Smith sent you a friend request. 👋');
+  assert.equal(sent[0].apns.payload.aps.alert.body, 'Alice Smith sent you a Friend request. 👋');
 });
 
 test('sending twice is idempotent: one doc, one push', async () => {
@@ -202,4 +224,96 @@ test('role request pushes keep apns-collapse-id within APNs 64-byte limit for re
   const push = sent.find((m) => m.data && m.data.type === 'roleRequestReceived');
   assert.ok(push, 'role request push was sent');
   assert.ok(Buffer.byteLength(push.apns.headers['apns-collapse-id']) <= 64);
+});
+
+// ---- Peers (2026-11-22): a peer link is a mutual coach + trainee link ----------------------------
+
+function befriend(a, b) {
+  coll('friendships').set(`f-${a}-${b}`, { requesterId: a, requesteeId: b, status: 'accepted' });
+}
+const settings = (uid) => coll('userSettings').get(uid) || {};
+const sorted = (xs) => [...(xs || [])].sort();
+
+test('peer request + accept links both people both ways, with peer copy', async () => {
+  reset();
+  befriend('alice', 'bob');
+  const { statusCode, body } = await call('alice', { action: 'createRoleRequest', targetId: 'bob', role: 'peer' });
+  assert.equal(statusCode, 200);
+  const req = sent.at(-1).apns.payload.aps.alert;
+  assert.deepEqual(req, { title: 'Peer Request', body: 'Alice Smith wants to be your Peer. 🤝' });
+
+  assert.equal((await call('bob', { action: 'acceptRoleRequest', id: body.id })).statusCode, 200);
+  assert.deepEqual(sorted(settings('alice').coachIds), ['bob']);
+  assert.deepEqual(sorted(settings('alice').traineeIds), ['bob']);
+  assert.deepEqual(sorted(settings('bob').coachIds), ['alice']);
+  assert.deepEqual(sorted(settings('bob').traineeIds), ['alice']);
+  assert.deepEqual(sent.at(-1).apns.payload.aps.alert,
+    { title: 'Peer Request', body: 'Bob Jones accepted your Peer request! 🎉' });
+});
+
+test('an older build\'s coach request is accepted as a peer link', async () => {
+  reset();
+  befriend('alice', 'bob');
+  const { body } = await call('alice', { action: 'createRoleRequest', targetId: 'bob', role: 'coach' });
+  await call('bob', { action: 'acceptRoleRequest', id: body.id });
+  assert.deepEqual(sorted(settings('bob').coachIds), ['alice']);
+  assert.deepEqual(sorted(settings('bob').traineeIds), ['alice']);
+});
+
+test('adding someone who already asked you accepts their request', async () => {
+  reset();
+  befriend('alice', 'bob');
+  await call('bob', { action: 'createRoleRequest', targetId: 'alice', role: 'trainee' });
+  const res = await call('alice', { action: 'createRoleRequest', targetId: 'bob', role: 'peer' });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.accepted, true);
+  assert.deepEqual(sorted(settings('alice').coachIds), ['bob']);
+  assert.deepEqual(sorted(settings('alice').traineeIds), ['bob']);
+});
+
+test('removing a peer removes all four entries, whatever role an old build sends', async () => {
+  reset();
+  befriend('alice', 'bob');
+  coll('userSettings').set('alice', { coachIds: ['bob', 'carol'], traineeIds: ['bob'] });
+  coll('userSettings').set('bob', { coachIds: ['alice'], traineeIds: ['alice'] });
+  assert.equal((await call('alice', { action: 'removeRoleRelationship', otherId: 'bob', role: 'trainee' })).statusCode, 200);
+  assert.deepEqual(settings('alice').coachIds, ['carol']);
+  assert.deepEqual(settings('alice').traineeIds, []);
+  assert.deepEqual(settings('bob').coachIds, []);
+  assert.deepEqual(settings('bob').traineeIds, []);
+});
+
+test('can\'t remove a peer while your apps are locked', async () => {
+  reset();
+  befriend('alice', 'bob');
+  coll('userSettings').set('alice', { coachIds: ['bob'], traineeIds: ['bob'], traineeStatus: 'cutOff', isTracking: true });
+  const res = await call('alice', { action: 'removeRoleRelationship', otherId: 'bob' });
+  assert.equal(res.statusCode, 412);
+  assert.equal(res.body.error, "You can't remove a Peer while your apps are locked.");
+});
+
+test('cap of 10 peers on either side', async () => {
+  reset();
+  befriend('alice', 'bob');
+  const ten = Array.from({ length: 10 }, (_, i) => `p${i}`);
+  coll('userSettings').set('alice', { coachIds: ten, traineeIds: [] });
+  let res = await call('alice', { action: 'createRoleRequest', targetId: 'bob', role: 'peer' });
+  assert.equal(res.statusCode, 412);
+  assert.equal(res.body.error, 'You already have 10 Peers.');
+
+  coll('userSettings').set('alice', {});
+  coll('userSettings').set('bob', { coachIds: [], traineeIds: ten });
+  res = await call('alice', { action: 'createRoleRequest', targetId: 'bob', role: 'peer' });
+  assert.equal(res.statusCode, 412);
+  assert.equal(res.body.error, 'Bob already has 10 Peers.');
+});
+
+test('accepting refuses when the acceptor reached 10 peers meanwhile', async () => {
+  reset();
+  befriend('alice', 'bob');
+  const { body } = await call('alice', { action: 'createRoleRequest', targetId: 'bob', role: 'peer' });
+  coll('userSettings').set('bob', { coachIds: Array.from({ length: 10 }, (_, i) => `p${i}`) });
+  const res = await call('bob', { action: 'acceptRoleRequest', id: body.id });
+  assert.equal(res.statusCode, 412);
+  assert.equal(res.body.error, 'You already have 10 Peers.');
 });

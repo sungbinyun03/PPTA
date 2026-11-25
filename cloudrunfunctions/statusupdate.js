@@ -421,7 +421,7 @@ functions.http('statusUpdate', async (req, res) => {
     //   'allClear'), or it would clobber the trainee's real status.
 
     // Trainee display name — needed by all push paths.
-    let traineeName = 'Your trainee';
+    let traineeName = 'Your Peer';
     try {
       const traineeSnap = await db.collection('users').doc(uid).get();
       const name = traineeSnap.exists ? traineeSnap.get('name') : null;
@@ -598,7 +598,7 @@ functions.http('statusUpdate', async (req, res) => {
               status: String(status),
               cause: hasCause ? String(cause) : undefined,
               traineeName,
-              byFirst: firstName(byName, 'A coach'),
+              byFirst: firstName(byName, 'A Peer'),
               actedBySelf: hasBy && String(by) === coachId,
               limit,
             }),
