@@ -1,0 +1,8 @@
+{
+  "name": "ppta-scripts",
+  "private": true,
+  "description": "One-off admin scripts. Not deployed.",
+  "dependencies": {
+    "firebase-admin": "12.7.0"
+  }
+}

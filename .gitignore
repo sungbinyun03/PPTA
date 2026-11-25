@@ -35,3 +35,5 @@ firebase/node_modules/
 
 # Claude Code project folder (settings, skills): personal to each developer
 .claude/
+cloudrunfunctions/scripts/node_modules/
+cloudrunfunctions/scripts/peers-backup-*.json
