@@ -29,10 +29,10 @@ on the App Limits screen. Internally the On/Off switch is still called "pressure
 | Where | Text |
 |---|---|
 | App Limits screen, section | `App Limits` with pills `Off` / `On` ★ |
-| Info (?) | `Off:` `No monitoring. Take a break :)` / `On:` `Your coaches are told when you hit your limit and can lock your apps.` |
+| Info (?) | `Off:` `No monitoring. Take a break :)` / `On:` `Your Peers are told when you hit your limit and can lock your apps.` |
 | Save confirm | `Are you sure?` / `Any change that isn't decreasing your time limit will reset your Commitment Streak.` |
 | Not viable | `Set up App Limits first` / `Set a daily time limit and pick at least one app before turning App Limits on.` |
-| Home card, App Limits off | `App Limits Off` / `Go to **Settings** and turn **App Limits** on so your coaches can hold you to your limit.` |
+| Home card, App Limits off | `App Limits Off` / `Go to **Settings** and turn **App Limits** on so your Peers can hold you to your limit.` |
 | Home, not set up | `App Limits aren't set up. Go to Settings → App Limits to pick your apps, set a daily time limit, and turn App Limits on.` |
 | Settings, not set up | `Set a daily time limit, pick at least one app, and turn App Limits on.` |
 | Friend profile tile | `App Limits` / `On` or `Off` |

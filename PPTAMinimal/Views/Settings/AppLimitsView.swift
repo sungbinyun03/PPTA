@@ -117,7 +117,7 @@ struct AppLimitsView: View {
         .appAlert(
             isPresented: $showSavedAlert,
             title: "Settings Saved",
-            message: "Your coaches have been notified, share a screenshot of this page and send it to them so that they know what your goals are!"
+            message: "Your Peers have been notified, share a screenshot of this page and send it to them so that they know what your goals are!"
         )
         .appAlert(
             isPresented: $showViableRequiredAlert,
@@ -127,7 +127,7 @@ struct AppLimitsView: View {
         .appAlert(
             isPresented: $showCategoriesRemovedAlert,
             title: "Pick individual apps",
-            message: "Selecting whole categories aren't supported as your coaches can't see which exact apps you're limiting."
+            message: "Selecting whole categories aren't supported as your Peers can't see which exact apps you're limiting."
         )
         .appAlert(
             isPresented: $showLoadFailedAlert,
@@ -281,7 +281,7 @@ struct AppLimitsView: View {
             if showPressureInfo {
                 VStack(alignment: .leading, spacing: 6) {
                     pressureDescription("Off", "No monitoring. Take a break :)")
-                    pressureDescription("On", "Your coaches are told when you hit your limit and can lock your apps.")
+                    pressureDescription("On", "Your Peers are told when you hit your limit and can lock your apps.")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

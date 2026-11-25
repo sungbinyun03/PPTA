@@ -117,7 +117,7 @@ struct FriendsContactsImportView: View {
                 Button("Cancel", role: .cancel) { dismiss() }
                 Button("Open Settings") { openSettings() }
             } message: {
-                Text("To find friends from your contacts, please allow access in Settings.")
+                Text("To find Friends from your contacts, please allow access in Settings.")
             }
             .alert("Messages Unavailable", isPresented: $showCannotSendMessageAlert) {
                 Button("OK", role: .cancel) { }

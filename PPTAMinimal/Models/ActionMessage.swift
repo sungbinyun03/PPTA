@@ -42,7 +42,7 @@ enum ActionMessage {
     /// note when there is one, else the standing hint. Same copy as lockapp.py's alert.
     static func lockNotificationBody(message: String?) -> String {
         if let message = clean(message) { return "Locked your apps 🔒 \(quoted(message))" }
-        return "Locked your apps 🔒 Head to a coach's profile to ask for 10 more minutes."
+        return "Locked your apps 🔒 Head to a Peer's profile to ask for 10 more minutes."
     }
 
     /// Body of the local snooze notification (titled with the coach's name): what they did, then their

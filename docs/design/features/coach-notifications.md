@@ -1,5 +1,8 @@
 # Coach notifications
 
+> Since 2026-11-22 coaches and trainees are **peers** ([peers.md](peers.md)). "Coach" below means the peer
+> doing the watching, "trainee" the peer being watched; the copy itself says neither except where shown.
+
 Push notifications a coach receives about a trainee. The server (`cloudrunfunctions/statusupdate.js`)
 writes the copy, so a copy change ships on deploy without an app update. The app keeps matching
 fallback copy for silent pushes from an older server.

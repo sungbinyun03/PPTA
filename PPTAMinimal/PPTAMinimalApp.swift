@@ -119,7 +119,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             notification["by"] as? String != nil
         {
             // Prefer resolved display name; fall back to UID if server didn't include it.
-            let coachName = (notification["byName"] as? String)?.firstNameOnly ?? "Your coach"
+            let coachName = (notification["byName"] as? String)?.firstNameOnly ?? "Your Peer"
             print("!!!! Unlock notification received. Coach: \(coachName)")
             let pushShowsBanner = Self.carriesAlert(notification)
             Self.finishWork(then: completionHandler) {
@@ -132,7 +132,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             let type = notification["type"] as? String, type == "lock",
             notification["by"] as? String != nil
         {
-            let coachName = (notification["byName"] as? String)?.firstNameOnly ?? "Your coach"
+            let coachName = (notification["byName"] as? String)?.firstNameOnly ?? "Your Peer"
             print("!!!! Lock notification received. Coach: \(coachName)")
             let pushShowsBanner = Self.carriesAlert(notification)
             Self.finishWork(then: completionHandler) {
@@ -147,10 +147,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         {
             // Title = the trainee's full name; the body says what happened. Same copy as
             // `traineeStatusCopy` in statusupdate.js.
-            let traineeName = Self.fullName(notification["traineeName"], fallback: "Your trainee")
+            let traineeName = Self.fullName(notification["traineeName"], fallback: "Your Peer")
             let cause = notification["cause"] as? String
             let byUID = notification["by"] as? String
-            let byName = (notification["byName"] as? String)?.firstNameOnly ?? "A coach"
+            let byName = (notification["byName"] as? String)?.firstNameOnly ?? "A Peer"
             // The fan-out reaches every coach, including the one who acted. Show them "You…".
             let actedBySelf = byUID != nil && byUID == Auth.auth().currentUser?.uid
             let actor = actedBySelf ? "You" : byName
@@ -206,7 +206,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             // silent push from a server that predates alerts.
             if !Self.carriesAlert(notification) {
                 NotificationManager.shared.sendNotification(
-                    title: Self.fullName(notification["traineeName"], fallback: "Your trainee"),
+                    title: Self.fullName(notification["traineeName"], fallback: "Your Peer"),
                     body: "Deleted and reinstalled PPTA. Might want to check if they're cheating 🤨"
                 )
             }
@@ -217,11 +217,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         if let type = notification["type"] as? String, type == "roleRequestReceived" {
             if !Self.carriesAlert(notification) {
                 let name = Self.fullName(notification["requesterName"], fallback: "Someone")
-                let role = notification["role"] as? String ?? "coach"
-                let roleLabel = role == "trainee" ? "trainee" : "coach"
                 NotificationManager.shared.sendNotification(
-                    title: roleLabel == "trainee" ? "Trainee Request" : "Coach Request",
-                    body: "\(name) wants to be your \(roleLabel). 🤝"
+                    title: "Peer Request",
+                    body: "\(name) wants to be your Peer. 🤝"
                 )
             }
             completionHandler(.newData)
@@ -247,7 +245,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
                 let name = Self.fullName(notification["requesterName"], fallback: "Someone")
                 NotificationManager.shared.sendNotification(
                     title: "Friend Request",
-                    body: "\(name) sent you a friend request. 👋"
+                    body: "\(name) sent you a Friend request. 👋"
                 )
             }
             completionHandler(.newData)
@@ -256,10 +254,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
         if let type = notification["type"] as? String, type == "friendRequestAccepted" {
             if !Self.carriesAlert(notification) {
-                let name = Self.fullName(notification["acceptorName"], fallback: "Your friend")
+                let name = Self.fullName(notification["acceptorName"], fallback: "Your Friend")
                 NotificationManager.shared.sendNotification(
                     title: "Friend Request",
-                    body: "\(name) accepted your friend request! 🎉"
+                    body: "\(name) accepted your Friend request! 🎉"
                 )
             }
             completionHandler(.newData)
@@ -268,12 +266,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
         if let type = notification["type"] as? String, type == "roleRequestAccepted" {
             if !Self.carriesAlert(notification) {
-                let name = Self.fullName(notification["acceptorName"], fallback: "Your friend")
-                let role = notification["role"] as? String ?? "coach"
-                let roleLabel = role == "trainee" ? "trainee" : "coach"
+                let name = Self.fullName(notification["acceptorName"], fallback: "Your Friend")
                 NotificationManager.shared.sendNotification(
-                    title: roleLabel == "trainee" ? "Trainee Request" : "Coach Request",
-                    body: "\(name) accepted your \(roleLabel) request! 🎉"
+                    title: "Peer Request",
+                    body: "\(name) accepted your Peer request! 🎉"
                 )
             }
             completionHandler(.newData)

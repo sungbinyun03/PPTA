@@ -158,8 +158,8 @@ extension OnboardingScaffold where Content == EmptyView {
     OnboardingScaffold(
         coordinator: OnboardingCoordinator(),
         illustration: "onb-the-key",
-        title: "You set the limit.\nA friend holds the key.",
-        message: "PPTA locks the apps you choose. Only your coach can let you back in.",
+        title: "You set the limit.\nA Friend holds the key.",
+        message: "PPTA locks the apps you choose. Only your Peers can let you back in.",
         primaryTitle: "Get Started",
         secondaryTitle: "Skip for now",
         onSecondary: {},

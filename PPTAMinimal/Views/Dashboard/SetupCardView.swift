@@ -14,8 +14,10 @@ struct SetupCardView: View {
     @StateObject private var friendsVm = FriendsViewModel()
     @ObservedObject private var settingsMgr = UserSettingsManager.shared
 
-    private var hasCoach: Bool {
-        !settingsMgr.userSettings.coachIds.isEmpty || !settingsMgr.userSettings.coaches.isEmpty
+    /// Peers are stored as a mutual coach + trainee link; either list counts.
+    private var hasPeer: Bool {
+        let s = settingsMgr.userSettings
+        return !s.coachIds.isEmpty || !s.traineeIds.isEmpty || !s.coaches.isEmpty || !s.trainees.isEmpty
     }
 
     private var missingItems: [String] {
@@ -26,10 +28,7 @@ struct SetupCardView: View {
             items.append("App Limits")
         }
         if friendsVm.friends.isEmpty { items.append("Friends") }
-        if settingsMgr.userSettings.traineeIds.isEmpty && settingsMgr.userSettings.trainees.isEmpty {
-            items.append("Trainees")
-        }
-        if !hasCoach { items.append("Coaches") }
+        if !hasPeer { items.append("Peers") }
         return items
     }
 

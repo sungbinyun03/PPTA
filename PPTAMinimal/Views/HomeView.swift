@@ -119,7 +119,7 @@ struct HomeView: View {
                 statusBanner(
                     icon: "exclamationmark.circle.fill",
                     title: "Limits Exceeded",
-                    message: "You've hit your screen time limit. Your coaches have been notified and can lock your apps.",
+                    message: "You've hit your screen time limit. Your Peers have been notified and can lock your apps.",
                     color: .orange
                 )
             case .cutOff:
@@ -133,7 +133,7 @@ struct HomeView: View {
                 statusBanner(
                     icon: "clock",
                     title: "Extra Time",
-                    message: "Your coach gave you 10 minutes. Apps re-lock when time's up.",
+                    message: "A Peer gave you 10 minutes. Apps re-lock when time's up.",
                     color: TraineeStatus.snoozedLock.ringColor ?? .blue
                 )
             case .noStatus:
@@ -159,7 +159,7 @@ struct HomeView: View {
                 return note
             }
         }
-        return "A coach locked your apps. If you need more time, ask a coach for 10 minutes."
+        return "A Peer locked your apps. If you need more time, ask a Peer for 10 minutes."
     }
 
     /// Compact status strip: dot/icon + title, with the longer explanation as a small secondary line.
@@ -273,7 +273,7 @@ struct HomeView: View {
                             )
                             screenTimeInfoRow(
                                 "Clean Streak",
-                                "How long since a coach last cut you off. (Coming soon.)"
+                                "How long since a Peer last locked you. (Coming soon.)"
                             )
                             screenTimeInfoRow(
                                 "Today's Screen Time",

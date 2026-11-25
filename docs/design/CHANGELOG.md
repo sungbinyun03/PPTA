@@ -4,6 +4,39 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+
+## 2026-11-23: Friend and Peer capitalised; How It Works steps
+- **Changed** every user-facing Friend / Peer is capitalised (app, notification service, shield,
+  monitor, server pushes and errors), e.g. `Your Peers have been notified`, `sent you a Friend request`.
+- **Changed** How It Works step 2: `Add Friends` / `Find them by phone number. Friends get high-level
+  updates on how you're doing (Coming Soon).`; step 3: `Pair up` → `Make Friends your Peers` /
+  `Peers keep you accountable day to day. Open their profile and tap Add as Peer.`
+- **Fixed** local notification fallback title `Your trainee` → `Your Peer`.
+- **Added** `cloudrunfunctions/scripts/broadcast_push.js`: one-off push to every user (dry run by default).
+- Why: Friend and Peer are app terms; onboarding explains what each one does.
+
+## 2026-11-22: Coaches and trainees become peers; forced update
+- **Changed** coach and trainee are replaced by **peers**: two-way, request + accept (`Add as Peer`),
+  cap 10, removable anytime except while your own apps are locked. Stored as a mutual coach +
+  trainee link so lock auth, push fan-out, badge and account deletion are unchanged (features/peers.md).
+- **Changed** Home: the Trainees and Coaches rows become one **Peers** row (ring = their status,
+  badge = they locked you). Friend profile: one peer button instead of two role buttons; a peer's
+  sheet offers both Lock / Give 10 More Minutes and Ask for 10 Min.
+- **Changed** server `role-requests`: every role (peer, or coach / trainee from older builds) makes
+  a two-way peer link; removing clears both directions; adding someone who already asked accepts
+  theirs; `Peer Request` push copy; cap errors.
+- **Changed** copy, coach/trainee → peer: Home banners and tips, App Limits (info, saved alert,
+  categories alert), Alerts settings, permissions screen, onboarding (intro, find-a-coach step, How it
+  works, profile name), shield hint, lock push hint ("Head to a peer's profile…"), limit-hit
+  notification ("your peers have been notified"), fallback names (`Your Peer`, `A Peer`), setup card.
+- **Added** `cloudrunfunctions/scripts/migrate_peers.js`: makes every existing link two-way (dry
+  run, backup, restore). Run once after the server deploy.
+- **Added** forced update: Firestore `config/app.minimumBuild` and an undismissable `Update
+  required` screen (`AppVersionGate.swift`); rules allow anyone to read `config`.
+- **Added** one-time note for people who had coaches or trainees.
+- **Removed** the unused No Coaches / No Trainees Home cards.
+- Why: peers are the base for stats, the feed and personas (roadmap/README.md).
+
 ## 2026-11-22: Hardcore removed; App Limits are On or Off
 - **Removed** Hardcore (auto-lock at the limit). Hitting the limit always tells coaches, who decide.
   Removed with it: the Hardcore pill, the "Hardcore mode locked <app>" shield title, the Hardcore

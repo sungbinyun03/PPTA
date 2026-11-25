@@ -131,7 +131,7 @@ struct FriendsView: View {
                             }
                         }
 
-                        // MARK: Pending Outgoing (friend + coach/trainee requests)
+                        // MARK: Pending Outgoing (friend + peer requests)
                         if !vm.outgoingRequests.isEmpty || !roleInbox.outgoing.isEmpty {
                             sectionBlock(title: "Pending") {
                                 ForEach(vm.outgoingRequests, id: \.friendship.id) { pair in
@@ -166,7 +166,7 @@ struct FriendsView: View {
                                     }
                                     .buttonStyle(.plain)
                                     .popover(isPresented: $showFriendsInfo) {
-                                        Text("Add a friend to get started. Friends can become your coaches or trainees.")
+                                        Text("Add a Friend to get started. Friends can become your Peers.")
                                             .font(.subheadline)
                                             .multilineTextAlignment(.leading)
                                             .fixedSize(horizontal: false, vertical: true)
@@ -212,13 +212,13 @@ struct FriendsView: View {
 
                             VStack(spacing: 8) {
                                 if vm.friends.isEmpty {
-                                    Text("No friends yet")
+                                    Text("No Friends yet")
                                         .font(.system(size: 14))
                                         .foregroundColor(.secondary)
                                         .frame(maxWidth: .infinity, alignment: .center)
                                         .padding(.vertical, 20)
                                 } else if filteredFriends.isEmpty {
-                                    Text("No friends match \u{201C}\(trimmedFriendQuery)\u{201D}")
+                                    Text("No Friends match \u{201C}\(trimmedFriendQuery)\u{201D}")
                                         .font(.system(size: 14))
                                         .foregroundColor(.secondary)
                                         .multilineTextAlignment(.center)
@@ -268,7 +268,7 @@ struct FriendsView: View {
             Button("Cancel", role: .cancel) {}
             Button("Open Settings") { openAppSettings() }
         } message: {
-            Text("To add friends from your contacts, please allow access in Settings.")
+            Text("To add Friends from your contacts, please allow access in Settings.")
         }
     }
 
@@ -415,7 +415,7 @@ struct FriendsView: View {
                 .font(.system(size: 14, weight: .medium))
                 .foregroundColor(primaryColor.opacity(0.5))
 
-            TextField("Search friends", text: $friendSearchText)
+            TextField("Search Friends", text: $friendSearchText)
                 .font(.system(size: 15))
                 .autocorrectionDisabled()
                 .focused($friendSearchFieldFocused)
@@ -488,20 +488,14 @@ struct FriendsView: View {
         UIApplication.shared.open(url)
     }
 
+    /// Every role is a peer request now (older builds still send coach / trainee).
     private func roleRequestSubtitle(role: RoleRequestRole) -> String {
-        switch role {
-        case .coach: return "Wants to be your coach"
-        case .trainee: return "Wants to be your trainee"
-        }
+        "Wants to be your Peer"
     }
 
-    /// Label for a role request *I* sent. `role` is my requested role toward them, so `.trainee`
-    /// (I want to be their trainee → they'd be my coach) reads as a "Coach request", and vice versa.
+    /// Label for a peer request *I* sent.
     private func outgoingRoleSubtitle(role: RoleRequestRole) -> String {
-        switch role {
-        case .trainee: return "Coach request"
-        case .coach:   return "Trainee request"
-        }
+        "Peer request"
     }
 }
 

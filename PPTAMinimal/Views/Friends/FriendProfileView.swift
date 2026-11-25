@@ -57,13 +57,10 @@ struct FriendProfileView: View {
     var onRequestSnooze: (() -> Void)? = nil
     var hasRequestedSnooze: Bool = false
 
-    // MARK: - Role request / relationship actions
-    let coachAction: FriendProfileViewModel.ActionConfig
-    let traineeAction: FriendProfileViewModel.ActionConfig
-    let onCoachPrimary: () -> Void
-    let onCoachSecondary: () -> Void
-    let onTraineePrimary: () -> Void
-    let onTraineeSecondary: () -> Void
+    // MARK: - Peer request / relationship actions
+    let peerAction: FriendProfileViewModel.ActionConfig
+    let onPeerPrimary: () -> Void
+    let onPeerSecondary: () -> Void
     /// Nil hides the row entirely — it only makes sense for an existing friend.
     var onUnfriend: (() -> Void)? = nil
 
@@ -154,12 +151,9 @@ struct FriendProfileView: View {
         switch friendshipStatus {
         case .requestSent:     return "Friend request sent"
         case .requestReceived: return "Friend request received"
-        case .notFriend:       return "Potential friend \(potentialFriendEmoji)"
+        case .notFriend:       return "Potential Friend \(potentialFriendEmoji)"
         case .isFriend:
-            if isCoach && isTrainee { return "Coach & Trainee" }
-            else if isCoach         { return "Coach" }
-            else if isTrainee       { return "Trainee" }
-            else                    { return "Friend" }
+            return (isCoach || isTrainee) ? "Peer" : "Friend"
         }
     }
 
@@ -392,34 +386,18 @@ struct FriendProfileView: View {
                         // MARK: Action buttons
                         VStack(spacing: 10) {
                             actionButton(
-                                title: coachAction.title,
-                                isDestructive: coachAction.isDestructive,
-                                enabled: friendshipStatus == .isFriend && coachAction.enabled,
-                                action: onCoachPrimary
+                                title: peerAction.title,
+                                isDestructive: peerAction.isDestructive,
+                                enabled: friendshipStatus == .isFriend && peerAction.enabled,
+                                action: onPeerPrimary
                             )
 
-                            if let secondary = coachAction.secondaryTitle {
+                            if let secondary = peerAction.secondaryTitle {
                                 actionButton(
                                     title: secondary,
                                     isDestructive: false,
-                                    enabled: friendshipStatus == .isFriend && coachAction.secondaryEnabled,
-                                    action: onCoachSecondary
-                                )
-                            }
-
-                            actionButton(
-                                title: traineeAction.title,
-                                isDestructive: traineeAction.isDestructive,
-                                enabled: friendshipStatus == .isFriend && traineeAction.enabled,
-                                action: onTraineePrimary
-                            )
-
-                            if let secondary = traineeAction.secondaryTitle {
-                                actionButton(
-                                    title: secondary,
-                                    isDestructive: false,
-                                    enabled: friendshipStatus == .isFriend && traineeAction.secondaryEnabled,
-                                    action: onTraineeSecondary
+                                    enabled: friendshipStatus == .isFriend && peerAction.secondaryEnabled,
+                                    action: onPeerSecondary
                                 )
                             }
 
@@ -659,12 +637,9 @@ struct FriendProfileView: View {
         onLock: nil,
         onUnlock: nil,
         lockedByName: nil,
-        coachAction: .init(title: "Request as Coach", enabled: true),
-        traineeAction: .init(title: "Request as Trainee", enabled: true),
-        onCoachPrimary: {},
-        onCoachSecondary: {},
-        onTraineePrimary: {},
-        onTraineeSecondary: {}
+        peerAction: .init(title: "Add as Peer", enabled: true),
+        onPeerPrimary: {},
+        onPeerSecondary: {}
     )
 }
 

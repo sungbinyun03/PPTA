@@ -220,11 +220,11 @@ struct SettingsView: View {
                 .frame(width: 40, height: 40)
             
             VStack(alignment: .leading) {
-                Text("Don't let your friends scroll endlessly alone!")
+                Text("Don't let your Friends scroll endlessly alone!")
                     .font(.custom("SatoshiVariable-Bold_Bold", size: 12))
                     .lineLimit(1)
                     .fontWeight(.bold)
-                Text("Invite 3 friends to unlock full features and hold each other accountable—because self-control is a team sport!")
+                Text("Invite 3 Friends to unlock full features and hold each other accountable—because self-control is a team sport!")
                     .font(.footnote)
                     .foregroundColor(.gray)
             }

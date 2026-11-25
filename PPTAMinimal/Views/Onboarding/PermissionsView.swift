@@ -130,7 +130,7 @@ struct PermissionsView: View {
         case .quiet:
             return "On, but quiet by default. Turn on Alerts to get banners and sounds."
         case .notAsked:
-            return "Hear from your coaches and trainees as it happens."
+            return "Hear from your Peers as it happens."
         case .denied:
             return "Off. Highly recommended to turn on (even in quiet mode) so Peer Pressure works as intended."
         case .quietBySettings:

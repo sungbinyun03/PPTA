@@ -53,13 +53,13 @@ newer lock or extra time replaces them.
 | Note sheet before giving time | `Give Sam 10 minutes?` / `They'll see your note with the extra time.` / button `Give` |
 | Status pill | `Extra time` |
 | Trainee's request button on a coach's profile | `Ask for 10 Min` / `Asked for 10 min` |
-| Home banner while it runs | `Extra Time` / `Your coach gave you 10 minutes. Apps re-lock when time's up.` |
-| Home banner, cut off | `Alex locked your apps. Tap their avatar to ask for 10 more minutes.` / `A coach locked your apps. If you need more time, ask a coach for 10 minutes.` |
+| Home banner while it runs | `Extra Time` / `A Peer gave you 10 minutes. Apps re-lock when time's up.` |
+| Home banner, cut off | `Alex locked your apps. Tap their avatar to ask for 10 more minutes.` / `A Peer locked your apps. If you need more time, ask a Peer for 10 minutes.` |
 | Coach avatar tooltips (trainee) | `Alex gave you 10 minutes. Enjoy the break!` / `Alex locked your apps. Open their profile to ask for 10 more minutes.` / `Alex locked your apps, then gave you 10 minutes.` |
 | Trainee halo tooltip (coach) | `Sam is asking for more time — open their profile to give them 10 minutes.` |
-| Coach row tip (trainee) | `Open a coach's profile and tap Ask for 10 Min.` |
-| Lock screen (shield) | `You've reached your limit on <app>` / `Open Peer Pressure the App and request more time from your coaches.` / one button `Got it` |
-| Onboarding step | `Locked out? Ask a coach for 10 more minutes. Better make it a good excuse.` |
+| Peers row tip (when locked) | `Open a Peer's profile and tap Ask for 10 Min.` |
+| Lock screen (shield) | `You've reached your limit on <app>` / `Open Peer Pressure the App and request more time from your Peers.` / one button `Got it` |
+| Onboarding step | `Locked out? Ask a Peer for 10 more minutes. Better make it a good excuse.` |
 
 Notification copy for locks and snoozes: see [coach-notifications.md](coach-notifications.md).
 

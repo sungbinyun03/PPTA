@@ -10,7 +10,12 @@
 // ============================================================
 // Despite the name, StatusCenterViewModel is NOT tied to the
 // removed Status Center tab. It is still used by TraineeCoachView
-// (shown on the Home tab) to load the trainee/coach circles.
+// (shown on the Home tab) to load the Peers row.
+//
+// Peers (2026-11-22): a peer is stored as a mutual coach + trainee
+// link, so `peers` is everyone in coachIds ∪ traineeIds. `trainees`
+// and `coaches` both hold that same set (kept so code that asks "my
+// coaches" for lock badges and "my trainees" for statuses still works).
 //
 // If you ever remove TraineeCoachView, this file can be deleted.
 // Do NOT delete it just because the Status Center tab is gone.
@@ -24,6 +29,9 @@ import FirebaseFirestore
 final class StatusCenterViewModel: ObservableObject {
     @Published var trainees: [StatusCenterPerson] = []
     @Published var coaches: [StatusCenterPerson] = []
+
+    /// Everyone I'm peers with, with their live status. Same people as `trainees` and `coaches`.
+    var peers: [StatusCenterPerson] { trainees }
     @Published var isLoading = false
     @Published var errorMessage: String?
     @Published var isPerformingAction = false
@@ -75,18 +83,17 @@ final class StatusCenterViewModel: ObservableObject {
                 traineeIds = try await resolvePhonesToUids(mySettings.trainees.map(\.phoneNumber))
             }
 
-            // Fetch + map
-            let coachPeople = try await fetchPeople(for: coachIds, mySettings: mySettings)
-            let traineePeople = try await fetchPeople(for: traineeIds, mySettings: mySettings)
+            // Peers: either list (a half-written link still shows; the server writes both).
+            let peerIds = Array(Set(coachIds + traineeIds))
+            let peerPeople = try await fetchPeople(for: peerIds, mySettings: mySettings)
 
-            // For coaches list, isCoach should be true (they coach me), isTrainee false unless both.
-            coaches = coachPeople.map { p in
+            coaches = peerPeople.map { p in
                 StatusCenterPerson(
                     id: p.id,
                     name: p.name,
                     profileImageURL: p.profileImageURL,
                     isCoach: true,
-                    isTrainee: mySettings.traineeIds.contains(p.id),
+                    isTrainee: true,
                     traineeStatus: nil,
                     streakDays: p.streakDays,
                     timeLimitMinutes: p.timeLimitMinutes,
@@ -95,12 +102,12 @@ final class StatusCenterViewModel: ObservableObject {
                 )
             }
 
-            trainees = traineePeople.map { p in
+            trainees = peerPeople.map { p in
                 StatusCenterPerson(
                     id: p.id,
                     name: p.name,
                     profileImageURL: p.profileImageURL,
-                    isCoach: mySettings.coachIds.contains(p.id),
+                    isCoach: true,
                     isTrainee: true,
                     traineeStatus: p.traineeStatus,
                     streakDays: p.streakDays,
@@ -112,8 +119,8 @@ final class StatusCenterViewModel: ObservableObject {
                 )
             }
 
-            // Attach real-time listeners so coaches see status changes without pulling to refresh.
-            let resolvedTraineeIds = Array(Set(traineeIds)).filter { $0 != uid }
+            // Attach real-time listeners so peers' status changes show without pulling to refresh.
+            let resolvedTraineeIds = peerIds.filter { $0 != uid }
             attachTraineeListeners(for: resolvedTraineeIds)
         } catch {
             errorMessage = error.localizedDescription

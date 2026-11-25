@@ -398,7 +398,7 @@ struct LockMessageTests {
 
     @Test func notificationBodyQuotesMessageElseKeepsHint() {
         #expect(ActionMessage.lockNotificationBody(message: "Go study") == "Locked your apps 🔒 \u{201C}Go study\u{201D}")
-        #expect(ActionMessage.lockNotificationBody(message: nil) == "Locked your apps 🔒 Head to a coach's profile to ask for 10 more minutes.")
+        #expect(ActionMessage.lockNotificationBody(message: nil) == "Locked your apps 🔒 Head to a Peer's profile to ask for 10 more minutes.")
     }
 
     @Test func lockMessageStoreRoundTripsAndClears() {
@@ -702,5 +702,49 @@ struct PermissionsTests {
         #expect(PermissionGap(notifications: .quietBySettings, screenTimeApproved: true).nothingToOffer)
         #expect(!PermissionGap(notifications: .alerts, screenTimeApproved: false).isEmpty)
         #expect(!PermissionGap(notifications: .denied, screenTimeApproved: true).isEmpty)
+    }
+}
+
+// MARK: - Peers (2026-11-22)
+
+struct PeerActionTests {
+    private func action(friends: Bool = true, peer: Bool = false, incoming: Bool = false, outgoing: Bool = false) -> FriendProfileViewModel.ActionConfig {
+        FriendProfileViewModel.peerAction(friends: friends, isPeer: peer, incoming: incoming, outgoing: outgoing)
+    }
+
+    @Test func notFriendsCantAdd() {
+        let a = action(friends: false)
+        #expect(a.title == "Add as Peer" && !a.enabled)
+    }
+
+    @Test func eachState() {
+        #expect(action().title == "Add as Peer")
+        #expect(action(peer: true).title == "Remove Peer" && action(peer: true).isDestructive)
+        #expect(action(incoming: true).title == "Accept Peer" && action(incoming: true).secondaryTitle == "Decline")
+        #expect(action(outgoing: true).title == "Requested" && !action(outgoing: true).enabled)
+    }
+}
+
+struct PeerOrderTests {
+    private func person(_ id: String, _ status: TraineeStatus, asking: Bool = false) -> StatusCenterPerson {
+        StatusCenterPerson(id: id, name: id, profileImageURL: nil, isCoach: true, isTrainee: true,
+                           traineeStatus: status, streakDays: 0, timeLimitMinutes: 30, pressureLevel: .on,
+                           lockedByName: nil, isRequestingSnoozeFromMe: asking)
+    }
+
+    @Test func needsAttentionThenWhoLockedMeThenTheRest() {
+        let peers = [person("clear", .allClear), person("locker", .allClear), person("over", .attentionNeeded),
+                     person("asking", .cutOff, asking: true), person("cut", .cutOff), person("off", .noStatus)]
+        let ids = PeerOrder.sorted(peers, lockedMeId: "locker").map(\.id)
+        #expect(ids == ["over", "asking", "locker", "cut", "clear", "off"])
+    }
+}
+
+struct RoleRequestDecodingTests {
+    @Test func peerAndLegacyRolesDecode() throws {
+        for role in ["peer", "coach", "trainee"] {
+            let decoded = try JSONDecoder().decode([RoleRequestRole].self, from: Data(#"["\#(role)"]"#.utf8))
+            #expect(decoded.first?.rawValue == role)
+        }
     }
 }

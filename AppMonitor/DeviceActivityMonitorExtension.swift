@@ -152,7 +152,7 @@ class DeviceActivityMonitorExtension: DeviceActivityMonitor {
             sendStatusUpdate(uid: LocalSettingsStore.loadCurrentUserId(), status: .attentionNeeded)
             scheduleLocalNotification(
                 title: "Time's up! ⏰",
-                body: "You've hit your daily limit — your coaches have been notified."
+                body: "You've hit your daily limit — your Peers have been notified."
             )
         }
     

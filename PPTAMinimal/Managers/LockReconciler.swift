@@ -231,7 +231,7 @@ final class LockReconciler {
                 continue
             case .apply:
                 guard let id else {
-                    let coach = byName?.firstNameOnly ?? "Your coach"
+                    let coach = byName?.firstNameOnly ?? "Your Peer"
                     if isLock {
                         LocalSettingsStore.lockMessage = pushMessage
                         await DeviceActivityManager.shared.handleRemoteLock(from: coach, coachUID: by, pushShowsBanner: pushShowsBanner, message: pushMessage)
@@ -373,7 +373,7 @@ final class LockReconciler {
     /// shield, banner, status write, coach fan-out, grace), records it, and acks it. Callers hold
     /// `inFlight` for `command.id`.
     private func perform(_ command: Command, existingAck: Ack?, pushShowsBanner: Bool) async {
-        let coach = command.byName?.firstNameOnly ?? "Your coach"
+        let coach = command.byName?.firstNameOnly ?? "Your Peer"
         let outcome: LockOutcome
         switch command.action {
         case .lock:

@@ -34,7 +34,7 @@ struct PressureOffHomeCardView: View {
                         Text("Settings").bold() +
                         Text(" and turn ") +
                         Text("App Limits").bold() +
-                        Text(" on so your coaches can hold you to your limit.")
+                        Text(" on so your Peers can hold you to your limit.")
                 )
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.95))

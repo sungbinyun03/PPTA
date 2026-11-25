@@ -46,8 +46,11 @@ else lives in `docs/agent/`.
 
 **Core loop:**
 - Users select apps to monitor and set a daily time limit (e.g., 1h 30m)
-- Users invite friends as **coaches** (who can lock/snooze their apps) or **trainees** (who they monitor)
-- When a trainee exceeds their limit, coaches are notified and can remotely lock the trainee's apps
+- Users add friends as **peers** (since 2026-11-22; previously coaches/trainees). Peers are two-way:
+  each can lock the other and give the other 10 minutes. Internally a peer is still a mutual
+  coach + trainee link (`coachIds` and `traineeIds` both hold every peer), so code says coach for
+  "the peer watching" and trainee for "the peer being watched". See docs/design/features/peers.md.
+- When a peer exceeds their limit, their peers are notified and can remotely lock their apps
 - Pressure levels (Off / Standard / Hardcore) control enforcement strictness
 - A locked trainee can ask a specific coach to **snooze** the lock, buying 10 minutes of monitored-app usage
 - Commitment Streak tracks how long the user has kept their App Limits unchanged

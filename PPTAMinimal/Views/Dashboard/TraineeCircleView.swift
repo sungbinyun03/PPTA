@@ -73,7 +73,7 @@ struct TraineeCircleView: View {
                         .buttonStyle(.plain)
                         .offset(y: 10)
                         .popover(isPresented: $showWarningPopover) {
-                            Text("Your trainee hasn't fully set their App Limits yet — remind them to get set up so they can start locking in!")
+                            Text("This Peer hasn't fully set their App Limits yet — remind them to get set up so they can start locking in!")
                                 .font(.subheadline)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)

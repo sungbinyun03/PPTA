@@ -71,12 +71,10 @@ final class RoleRequestRepository {
         try await http.postJSON("", body: ["action": "cancelRoleRequest", "id": id])
     }
 
-    /// Removes an already-accepted relationship.
+    /// Removes a peer link (the server clears both directions whatever role is sent).
     /// - Parameters:
     ///   - otherId: the other user uid
-    ///   - role: the current user's role relative to otherId:
-    ///     - `.coach` means current user coaches otherId (otherId is current user's trainee)
-    ///     - `.trainee` means current user is trainee of otherId (otherId is current user's coach)
+    ///   - role: `.peer` (older builds sent `.coach` / `.trainee`)
     func removeRelationship(otherId: String, role: RoleRequestRole) async throws {
         try await http.postJSON("", body: [
             "action": "removeRoleRelationship",

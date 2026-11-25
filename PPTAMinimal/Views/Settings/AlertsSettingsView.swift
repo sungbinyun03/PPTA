@@ -35,7 +35,7 @@ struct AlertsSettingsView: View {
                 } else {
                     option(.alerts,
                            title: "Alerts",
-                           detail: "Banners and sounds when your coaches or trainees need you.")
+                           detail: "Banners and sounds when your Peers need you.")
                     option(.quiet,
                            title: "Quiet",
                            detail: "No banners or sounds; notifications wait in Notification Centre.")

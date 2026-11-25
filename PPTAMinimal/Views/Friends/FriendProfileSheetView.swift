@@ -78,12 +78,9 @@ struct FriendProfileSheetView: View {
                     receivedNotes: receivedNotes,
                     onRequestSnooze: makeRequestSnoozeActionIfNeeded(),
                     hasRequestedSnooze: vm.iHaveRequestedSnoozeFromThem,
-                    coachAction: vm.coachAction,
-                    traineeAction: vm.traineeAction,
-                    onCoachPrimary: { Task { await vm.performCoachPrimary() } },
-                    onCoachSecondary: { Task { await vm.performCoachSecondary() } },
-                    onTraineePrimary: { Task { await vm.performTraineePrimary() } },
-                    onTraineeSecondary: { Task { await vm.performTraineeSecondary() } },
+                    peerAction: vm.peerAction,
+                    onPeerPrimary: { Task { await vm.performPeerPrimary() } },
+                    onPeerSecondary: { Task { await vm.performPeerSecondary() } },
                     onUnfriend: { showUnfriendConfirm = true }
                 )
             }
@@ -109,7 +106,7 @@ struct FriendProfileSheetView: View {
                 Button("Remove", role: .destructive) { Task { await vm.unfriend() } }
                 Button("Cancel", role: .cancel) { }
             } message: {
-                Text("This removes \(vm.name) as a friend and ends any coach or trainee relationship between you. You can add them again later.")
+                Text("This removes \(vm.name) as a Friend and ends any Peer link between you. You can add them again later.")
             }
             // Nothing left to display once the relationship is gone, so close the sheet.
             // FriendsView refreshes on dismiss, which drops them from the list.

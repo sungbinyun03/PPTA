@@ -26,17 +26,17 @@ struct HowItWorksView: View {
              title: "Set your App Limits",
              detail: "Pick the apps to track and a daily time limit."),
         Step(emoji: "👋",
-             title: "Add friends",
-             detail: "Find them by phone number."),
+             title: "Add Friends",
+             detail: "Find them by phone number. Friends get high-level updates on how you're doing (Coming Soon)."),
         Step(emoji: "🤝",
-             title: "Pair up",
-             detail: "Open their profile and ask them to be your coach, your trainee, or both."),
+             title: "Make Friends your Peers",
+             detail: "Peers keep you accountable day to day. Open their profile and tap Add as Peer."),
         Step(emoji: "🔒",
              title: "Keep each other honest",
-             detail: "Go over your limit and your coaches can lock your apps. When your trainees go over, it's your turn."),
+             detail: "Go over your limit and your Peers can lock your apps. When they go over, it's your turn."),
         Step(emoji: "🛐",
              title: "Beg for mercy",
-             detail: "Locked out? Ask a coach for 10 more minutes. Better make it a good excuse."),
+             detail: "Locked out? Ask a Peer for 10 more minutes. Better make it a good excuse."),
     ]
 
     var body: some View {
@@ -72,7 +72,7 @@ struct HowItWorksView: View {
                 .font(.custom("Satoshi-Variable", size: 16))
                 .fontWeight(.semibold)
                 .foregroundColor(.primary)
-            Text("Tap it! You'll find tips for using Peer Pressure, or messages from your coaches and trainees.")
+            Text("Tap it! You'll find tips for using Peer Pressure, or messages from your Peers.")
                 .font(.custom("Satoshi-Variable", size: 14))
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

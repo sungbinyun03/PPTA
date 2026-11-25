@@ -61,6 +61,16 @@ each item is a candidate, with a rough cost (S < 1h, M < 1 day, L > 1 day). Deci
   `FriendProfileViewModel.scheduleVerification` ("Delete once the new server is deployed");
   the old-server note path in `CoachActionDisplay`. Safe once every tester runs a build newer than
   beta.3. Removes two copies of every notification string.
+- **Peers stored as coach + trainee (L).** Since 2026-11-22 a peer is a mutual coach + trainee
+  link (`coachIds` and `traineeIds` both hold every peer), and the code keeps the old names
+  (`TraineeCoachView`, `coachActions`, `isCoach`/`isTrainee`, `StatusCenterViewModel.coaches` /
+  `trainees`, `roleRequests` with legacy `coach`/`trainee` roles). A clean rewrite: one `peerIds`
+  field, server lock auth / fan-out / badge / deleteaccount / role-requests reading it, Swift renamed
+  to peers throughout, rules updated, then a migration copying `coachIds` → `peerIds` and dropping
+  the old fields. Do it once every tester runs a build at or after 6, ideally before stats and the
+  feed build on top. Investigate on both sides (Swift and Cloud Run/Firestore).
+- **Old-build peer compatibility (S).** `role-requests.js` still accepts `coach`/`trainee` roles and
+  the app decodes them; remove once builds before 6 are gone (expired in TestFlight).
 - **Hardcore leftovers for old builds (S).** Hardcore was removed on 2026-11-22. Kept only for
   trainees still on an older build: `LockCause.hardcoreLimit` and its coach copy (app
   `PPTAMinimalApp.swift`, server `LOCK_CAUSE.HARDCORE_LIMIT` in `statusupdate.js`), the server's

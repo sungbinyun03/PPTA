@@ -61,13 +61,13 @@ struct FindCoachView: View {
     private var message: String {
         switch phase {
         case .priming:
-            return "Pick someone who'll actually say no to you. Until a coach accepts, nobody can lock you — and nobody can let you back in."
+            return "Pick someone who'll actually say no to you. Until a Peer accepts, nobody can lock you — and nobody can let you back in."
         case .loading:
             return "Looking for people you know…"
         case .ready:
             return appUsers.isEmpty
-                ? "Nobody in your contacts is on PPTA yet. Invite someone — you can add them as a coach once they join."
-                : "They'll get a friend request. Once they accept, ask them to be your coach from their profile."
+                ? "Nobody in your contacts is on PPTA yet. Invite someone — you can add them as a Peer once they join."
+                : "They'll get a Friend request. Once they accept, add them as a Peer from their profile."
         }
     }
 
@@ -76,7 +76,7 @@ struct FindCoachView: View {
     private var primingActions: some View {
         VStack(spacing: 14) {
             Button(action: beginContactSearch) {
-                Label("Find my friends", systemImage: "person.2.fill")
+                Label("Find my Friends", systemImage: "person.2.fill")
                     .font(.custom("Satoshi-Variable", size: 15))
                     .fontWeight(.semibold)
                     .foregroundColor(primaryColor)
@@ -129,7 +129,7 @@ struct FindCoachView: View {
                 ShareLink(item: inviteMessage) {
                     HStack(spacing: 10) {
                         Image(systemName: "square.and.arrow.up")
-                        Text("Invite a friend to PPTA")
+                        Text("Invite a Friend to PPTA")
                             .font(.custom("Satoshi-Variable", size: 15))
                             .fontWeight(.semibold)
                         Spacer()
@@ -167,7 +167,7 @@ struct FindCoachView: View {
                     .font(.custom("Satoshi-Variable", size: 15))
                     .foregroundColor(.primary)
                     .lineLimit(1)
-                Text(isFriend ? "Already friends" : (isSent ? "Request sent" : "On PPTA"))
+                Text(isFriend ? "Already Friends" : (isSent ? "Request sent" : "On PPTA"))
                     .font(.custom("Satoshi-Variable", size: 12))
                     .foregroundColor(primaryColor.opacity(0.8))
             }

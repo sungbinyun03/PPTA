@@ -85,13 +85,16 @@ final class FriendProfileViewModel: ObservableObject {
     @Published var timeLimitMinutes: Int = 0
     @Published var pressureLevel: PressureLevel = PressureLevel.off
 
-    // Relationship relative to current user
-    @Published var isCoach: Bool = false     // other is my coach
-    @Published var isTrainee: Bool = false   // other is my trainee
+    // Relationship relative to current user. A peer is stored as a mutual coach + trainee link
+    // (2026-11-22), so for a peer both are true: I can lock them (they're "my trainee") and ask them
+    // for time (they're "my coach").
+    @Published var isCoach: Bool = false     // other can lock me
+    @Published var isTrainee: Bool = false   // I can lock other
     @Published var friendshipStatus: FriendProfileStatus = .notFriend
 
-    @Published var coachAction = ActionConfig(title: "Request as Coach", enabled: false)
-    @Published var traineeAction = ActionConfig(title: "Request as Trainee", enabled: false)
+    var isPeer: Bool { isCoach || isTrainee }
+
+    @Published var peerAction = ActionConfig(title: "Add as Peer", enabled: false)
 
     @Published var isPerformingLockUnlock = false
     @Published var lockUnlockError: String?
@@ -174,9 +177,11 @@ final class FriendProfileViewModel: ObservableObject {
             monitoredAppNames = otherSettings?.monitoredAppNames ?? []
             monitoredAppStats = otherSettings?.monitoredAppStats ?? []
 
-            // Coach side: has this trainee asked *me* to snooze? Only when I coach them; the view
-            // also gates on `traineeStatus == .cutOff`, so a stale entry never shows.
-            if mySettings.traineeIds.contains(otherUserId) {
+            let peer = mySettings.coachIds.contains(otherUserId) || mySettings.traineeIds.contains(otherUserId)
+
+            // Has this peer asked *me* for more time? The view also gates on `traineeStatus == .cutOff`,
+            // so a stale entry never shows.
+            if peer {
                 isRequestingSnoozeFromMe = (otherSettings?.snoozeRequestedCoachIds ?? []).contains(uid)
             } else {
                 isRequestingSnoozeFromMe = false
@@ -189,9 +194,9 @@ final class FriendProfileViewModel: ObservableObject {
             // Friends-only policy (client-side gating; server enforces too)
             friendshipStatus = friends ? .isFriend : .notFriend
 
-            // Determine role relationship from my uid-based arrays
-            isCoach = mySettings.coachIds.contains(otherUserId)
-            isTrainee = mySettings.traineeIds.contains(otherUserId)
+            // Either list makes them a peer (a half-written link still counts; the server writes both).
+            isCoach = peer
+            isTrainee = peer
 
             incomingPending = incoming
             outgoingPending = outgoing
@@ -199,18 +204,9 @@ final class FriendProfileViewModel: ObservableObject {
             let incomingFromOther = incoming.filter { $0.requesterId == otherUserId }
             let outgoingToOther = outgoing.filter { $0.targetId == otherUserId }
 
-            // COACH button controls "other is my coach"
-            coachAction = buildCoachAction(
-                friends: friends,
-                incoming: incomingFromOther,
-                outgoing: outgoingToOther
-            )
-
-            // TRAINEE button controls "other is my trainee"
-            traineeAction = buildTraineeAction(
-                friends: friends,
-                incoming: incomingFromOther,
-                outgoing: outgoingToOther
+            peerAction = Self.peerAction(
+                friends: friends, isPeer: peer,
+                incoming: !incomingFromOther.isEmpty, outgoing: !outgoingToOther.isEmpty
             )
 
             hasLoadedOnce = true
@@ -504,21 +500,17 @@ final class FriendProfileViewModel: ObservableObject {
 
     // MARK: - Actions
 
-    func performCoachPrimary() async {
+    /// Add as Peer / Accept / Remove Peer. Adding someone who already asked accepts theirs (the
+    /// server does that too).
+    func performPeerPrimary() async {
         guard myUid != nil else { return }
         do {
-            // other is my coach
-            if isCoach {
-                // current user is trainee of other
-                try await roleRequests.removeRelationship(otherId: otherUserId, role: .trainee)
+            if isPeer {
+                try await roleRequests.removeRelationship(otherId: otherUserId, role: .peer)
+            } else if let incomingId = incomingPending.first(where: { $0.requesterId == otherUserId })?.id {
+                try await roleRequests.accept(id: incomingId)
             } else {
-                // If there is an incoming request that would make other my coach, accept it.
-                if let incomingId = findIncomingIdForOtherBecomingMyCoach() {
-                    try await roleRequests.accept(id: incomingId)
-                } else {
-                    // Otherwise, request to be trainee of other (so other becomes my coach)
-                    _ = try await roleRequests.createRoleRequest(targetId: otherUserId, role: .trainee)
-                }
+                _ = try await roleRequests.createRoleRequest(targetId: otherUserId, role: .peer)
             }
             await refresh()
         } catch {
@@ -526,13 +518,13 @@ final class FriendProfileViewModel: ObservableObject {
         }
     }
 
-    func performCoachSecondary() async {
+    /// Decline their request, or cancel mine.
+    func performPeerSecondary() async {
         guard myUid != nil else { return }
         do {
-            // Decline incoming request (other wants to coach me) OR cancel outgoing (I requested to be trainee).
-            if let incomingId = findIncomingIdForOtherBecomingMyCoach() {
+            if let incomingId = incomingPending.first(where: { $0.requesterId == otherUserId })?.id {
                 try await roleRequests.decline(id: incomingId)
-            } else if let outgoingId = findOutgoingIdForMeBecomingTrainee() {
+            } else if let outgoingId = outgoingPending.first(where: { $0.targetId == otherUserId })?.id {
                 try await roleRequests.cancel(id: outgoingId)
             }
             await refresh()
@@ -541,40 +533,7 @@ final class FriendProfileViewModel: ObservableObject {
         }
     }
 
-    func performTraineePrimary() async {
-        guard myUid != nil else { return }
-        do {
-            // other is my trainee (I coach other)
-            if isTrainee {
-                try await roleRequests.removeRelationship(otherId: otherUserId, role: .coach)
-            } else {
-                if let incomingId = findIncomingIdForOtherBecomingMyTrainee() {
-                    try await roleRequests.accept(id: incomingId)
-                } else {
-                    _ = try await roleRequests.createRoleRequest(targetId: otherUserId, role: .coach)
-                }
-            }
-            await refresh()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    func performTraineeSecondary() async {
-        guard myUid != nil else { return }
-        do {
-            if let incomingId = findIncomingIdForOtherBecomingMyTrainee() {
-                try await roleRequests.decline(id: incomingId)
-            } else if let outgoingId = findOutgoingIdForMeCoachingOther() {
-                try await roleRequests.cancel(id: outgoingId)
-            }
-            await refresh()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    /// Ends the friendship and every coach/trainee tie that hangs off it. The server does the
+    /// Ends the friendship and any peer link that hangs off it. The server does the
     /// cascade; on success the sheet dismisses rather than refreshing, since there is no longer
     /// a relationship to show.
     func unfriend() async {
@@ -592,69 +551,13 @@ final class FriendProfileViewModel: ObservableObject {
 
     // MARK: - Action state mapping
 
-    private func buildCoachAction(friends: Bool, incoming: [RoleRequest], outgoing: [RoleRequest]) -> ActionConfig {
-        if !friends {
-            return .init(title: "Request as Coach", enabled: false)
-        }
-        if isCoach {
-            return .init(title: "Remove as Coach", enabled: true, isDestructive: true)
-        }
-
-        // Incoming: other wants to coach me => role=coach, target=me
-        if incoming.contains(where: { $0.targetId == myUid && $0.role == .coach }) {
-            return .init(title: "Accept Coach", enabled: true, secondaryTitle: "Decline", secondaryEnabled: true)
-        }
-
-        // Outgoing: I want to be trainee of other => role=trainee, target=other.
-        // No Cancel here — cancellation lives on the Friends-tab "Pending" row now.
-        if outgoing.contains(where: { $0.requesterId == myUid && $0.role == .trainee }) {
-            return .init(title: "Sent", enabled: false)
-        }
-
-        return .init(title: "Request as Coach", enabled: true)
-    }
-
-    private func buildTraineeAction(friends: Bool, incoming: [RoleRequest], outgoing: [RoleRequest]) -> ActionConfig {
-        if !friends {
-            return .init(title: "Request as Trainee", enabled: false)
-        }
-        if isTrainee {
-            return .init(title: "Remove as Trainee", enabled: true, isDestructive: true)
-        }
-
-        // Incoming: other wants to be trainee of me => role=trainee, target=me
-        if incoming.contains(where: { $0.targetId == myUid && $0.role == .trainee }) {
-            return .init(title: "Accept Trainee", enabled: true, secondaryTitle: "Decline", secondaryEnabled: true)
-        }
-
-        // Outgoing: I want to coach other => role=coach, target=other.
-        // No Cancel here — cancellation lives on the Friends-tab "Pending" row now.
-        if outgoing.contains(where: { $0.requesterId == myUid && $0.role == .coach }) {
-            return .init(title: "Sent", enabled: false)
-        }
-
-        return .init(title: "Request as Trainee", enabled: true)
-    }
-
-    // MARK: - Pending request id helpers
-    // Reuse the arrays fetched by the last `refresh()` instead of re-querying Firestore.
-
-    private func findIncomingIdForOtherBecomingMyCoach() -> String? {
-        incomingPending.first(where: { $0.requesterId == otherUserId && $0.role == .coach })?.id
-    }
-
-    private func findIncomingIdForOtherBecomingMyTrainee() -> String? {
-        incomingPending.first(where: { $0.requesterId == otherUserId && $0.role == .trainee })?.id
-    }
-
-    private func findOutgoingIdForMeBecomingTrainee() -> String? {
-        outgoingPending.first(where: { $0.targetId == otherUserId && $0.role == .trainee })?.id
-    }
-
-    private func findOutgoingIdForMeCoachingOther() -> String? {
-        outgoingPending.first(where: { $0.targetId == otherUserId && $0.role == .coach })?.id
+    /// The peer button. Pending requests of any role count (older builds send coach / trainee).
+    /// No Cancel on "Requested": cancelling lives on the Friends-tab "Pending" row.
+    nonisolated static func peerAction(friends: Bool, isPeer: Bool, incoming: Bool, outgoing: Bool) -> ActionConfig {
+        if !friends { return .init(title: "Add as Peer", enabled: false) }
+        if isPeer { return .init(title: "Remove Peer", enabled: true, isDestructive: true) }
+        if incoming { return .init(title: "Accept Peer", enabled: true, secondaryTitle: "Decline", secondaryEnabled: true) }
+        if outgoing { return .init(title: "Requested", enabled: false) }
+        return .init(title: "Add as Peer", enabled: true)
     }
 }
-
-
-

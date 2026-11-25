@@ -89,7 +89,7 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     /// A coach's note is the whole subtitle, quoted; the title already names the coach. Without a
     /// note, the standing hint, which is the only pointer to asking for more time.
     private func subtitle(context: ShieldContext?) -> String {
-        let hint = "Open Peer Pressure the App and request more time from your coaches."
+        let hint = "Open Peer Pressure the App and request more time from your Peers."
         guard context?.lockedByName?.isEmpty == false,
               let note = context?.lockMessage, !note.isEmpty else { return hint }
         return "\u{201C}\(note)\u{201D}"

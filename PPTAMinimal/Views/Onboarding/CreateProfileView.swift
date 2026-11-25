@@ -40,7 +40,7 @@ struct CreateProfileView: View {
         OnboardingScaffold(
             coordinator: coordinator,
             title: "What should we call you?",
-            message: "This is the name your coaches and trainees will see.",
+            message: "This is the name your Friends and Peers will see.",
             primaryTitle: isSaving ? "Saving…" : "Next",
             primaryDisabled: trimmedName.isEmpty || isSaving,
             onPrimary: save

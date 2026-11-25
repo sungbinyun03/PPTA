@@ -88,7 +88,7 @@ class NotificationService: UNNotificationServiceExtension {
             self.isLock = type == "lock"
             self.uid = uid
             self.by = payload["by"] as? String
-            self.coach = (payload["byName"] as? String)?.firstNameOnly ?? "Your coach"
+            self.coach = (payload["byName"] as? String)?.firstNameOnly ?? "Your Peer"
             self.message = ActionMessage.clean(payload["message"] as? String)
             self.at = Date(timeIntervalSince1970: atMillis / 1000)
         }

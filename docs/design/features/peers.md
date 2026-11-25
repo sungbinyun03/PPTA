@@ -1,0 +1,88 @@
+# Peers
+
+Coaches and trainees became **peers** on 2026-11-22. A peer is a friend you hold accountable both
+ways: each of you can lock the other and give the other extra time, and each gets the other's
+pushes. Plain friends see neither (later they'll see stat updates in the feed; roadmap/tabs-and-feed.md).
+
+## Behaviour
+
+- Becoming peers: one taps **Add as Peer** on a friend's profile, the other accepts. Adding someone
+  who already asked you accepts their request.
+- Either can remove the peer link at any time (**Remove Peer**), except while their own apps are
+  locked. Removing a friend also ends the peer link.
+- Cap: 10 peers. Neither side can request or accept past 10. Anyone already over 10 keeps their peers
+  but can't add more. (Raising it to 20 by inviting people: roadmap/sharing.md.)
+- App Limits Off means nobody can lock you; your peers get the "Stopped tracking" push.
+- Home: one **Peers** row. The ring is the peer's own status (orange = hit their limit; open their
+  profile to lock them). The lock badge / halo is what that peer did to you (locked you, gave you
+  extra time). Order: needs attention (hit their limit, or locked and asking you for more time), the
+  peer who locked you, then cut off, extra time, all clear, not set up.
+- A peer's profile shows both sets of actions: Lock / Give 10 More Minutes when they need it, and
+  Ask for 10 Min when you're locked.
+- Existing coach/trainee links became two-way peer links (migration script, below). People who had
+  any see a one-time note.
+- Builds before peers (build 5 and older) still work against the same data: they see each peer as
+  both a coach and a trainee, and any request they send is accepted as a peer link.
+
+## Copy
+
+| Where | Text |
+|---|---|
+| Profile button | `Add as Peer` / `Requested` / `Accept Peer` + `Decline` / `Remove Peer` |
+| Profile role line | `Peer` / `Friend` |
+| Request push / local fallback | `Peer Request` / `Sam Trainee wants to be your Peer. 🤝` |
+| Accepted push / local fallback | `Peer Request` / `Sam Trainee accepted your Peer request! 🎉` |
+| Friends tab, incoming request | `Wants to be your Peer` |
+| Friends tab, outgoing request | `Peer request` |
+| Friends tab, empty | `Add a friend to get started. Friends can become your peers.` |
+| Home row title | `Peers` |
+| Home tip, no peers | `Add a friend, then open their profile and tap Add as Peer. Peers hold each other accountable.` |
+| Home tip, a peer hit their limit | `A Peer hit their screen time limit (orange ring). Open their profile and lock them!` |
+| Home tip, you're locked (no badge) | `Open a Peer's profile and tap Ask for 10 Min.` |
+| Avatar tip, peer not set up | `This Peer hasn't fully set their App Limits yet — remind them to get set up so they can start locking in!` |
+| Setup card item | `Peers` |
+| Remove friend confirm | `This removes Sam as a Friend and ends any Peer link between you. You can add them again later.` |
+| Cap errors | `You already have 10 Peers.` / `Sam already has 10 peers.` |
+| Can't remove while locked | `You can't remove a Peer while your apps are locked.` |
+| One-time note | `Coaches and trainees are now Peers` / `Peers can lock each other and give each other extra time.` / `Got it` |
+| Update required (forced update) | `Update required` / `This version of PPTA is no longer supported. Update to keep using it.` / `Update` |
+
+Other copy changed from coach/trainee to peer: see the CHANGELOG entry (2026-11-22).
+
+### Onboarding: How Peer Pressure Works (steps 2 and 3)
+
+| Step | Title | Detail |
+|---|---|---|
+| 2 | `Add Friends` | `Find them by phone number. Friends get high-level updates on how you're doing (Coming Soon).` |
+| 3 | `Make Friends your Peers` | `Peers keep you accountable day to day. Open their profile and tap Add as Peer.` |
+
+## Decisions
+
+- 2026-11-21: Peers tier (two-way), request + accept, called "peer", cap 10, all coach/trainee links
+  become peers, App Limits Off means nobody can lock you. See roadmap/relationships.md.
+- 2026-11-22: **Stored as a mutual coach + trainee link** (each in the other's `coachIds` and
+  `traineeIds`). Lock auth, push fan-out, badge counts and account deletion work unchanged, and
+  older builds keep working. Internal names stay coach/trainee (README Terminology). A clean
+  `peerIds` rewrite is tech debt (worth-revisiting.md).
+- 2026-11-22: One Peers row on Home (ring = their status, badge = they locked you).
+- 2026-11-22: Forced update: Firestore `config/app.minimumBuild`; older builds see "Update required".
+  Builds before 6 don't have the check and are expired in TestFlight once build 6 is available to
+  every group.
+- 2026-11-23: **Friend and Peer are capitalised** in all user-facing copy (app, extensions, server
+  pushes and errors), taglines included, because they're app terms. "Peer Pressure" is the brand.
+- 2026-11-23: How It Works step 2 mentions Friends' high-level updates with `(Coming Soon)` until the
+  feed ships; step 3 is `Make Friends your Peers`.
+
+## Where it lives
+
+- Server: `cloudrunfunctions/role-requests.js` (`acceptAsPeers`, `peerLinkWrites`, `PEER_LIMIT`,
+  `pendingRequestBetween`); tests in `test_role_requests_friends.js`.
+- Migration: `cloudrunfunctions/scripts/migrate_peers.js` (`--dry-run`, backup, `--restore`).
+- App: `StatusCenterViewModel` (`peers`), `TraineeCoachView` (Peers row, `PeerOrder`),
+  `FriendProfileViewModel` (`peerAction`, `performPeerPrimary/Secondary`), `FriendsView`,
+  `TabNavigator` (one-time note), `AppVersionGate.swift` (forced update), `firebase/firestore.rules`
+  (`config`).
+
+## Open questions
+
+- None.

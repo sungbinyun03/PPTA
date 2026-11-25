@@ -20,6 +20,9 @@ struct TabNavigator: View {
     /// notifications are missing. "Not now" closes it until the next launch.
     @State private var showPermissionsReminder = false
     @ObservedObject private var permissions = PermissionsMonitor.shared
+    /// One-time note for people who had coaches or trainees before peers (2026-11-22).
+    @State private var showPeersNote = false
+    private static let peersNoteShownKey = "peersNoteShown"
     
     private let previewMode: Bool
     
@@ -105,9 +108,21 @@ struct TabNavigator: View {
             await people
             badgeListsLoaded = true
             AppBadge.set(appBadgeCount)
-            // After the launch facade (the people load above), so the reminder isn't hidden under it.
-            await showPermissionsReminderIfNeeded()
+            // After the launch facade (the people load above), so neither is hidden under it. The
+            // peers note first; the permissions reminder follows when it's closed.
+            if !previewMode, !statusVm.peers.isEmpty, !UserDefaults.standard.bool(forKey: Self.peersNoteShownKey) {
+                UserDefaults.standard.set(true, forKey: Self.peersNoteShownKey)
+                showPeersNote = true
+            } else {
+                await showPermissionsReminderIfNeeded()
+            }
         }
+        .appAlert(
+            isPresented: $showPeersNote,
+            title: "Coaches and trainees are now Peers",
+            message: "Peers can lock each other and give each other extra time.",
+            onDismiss: { Task { await showPermissionsReminderIfNeeded() } }
+        )
         .fullScreenCover(isPresented: $showPermissionsReminder) {
             PermissionsView(coordinator: OnboardingCoordinator(),
                             mode: .reminder(onClose: { showPermissionsReminder = false }))
