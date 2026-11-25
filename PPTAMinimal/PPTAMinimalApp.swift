@@ -325,6 +325,7 @@ struct PPTAMinimalApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject var viewModel = AuthViewModel.shared
     @StateObject private var launchGate = LaunchGate.shared
+    @StateObject private var versionGate = AppVersionGate.shared
     @Environment(\.scenePhase) private var scenePhase
     
     /// Onboarding completion is stored per user (by uid) so a new account on the same device sees onboarding.
@@ -353,6 +354,11 @@ struct PPTAMinimalApp: App {
                     }
                 }
                 .animation(.easeOut(duration: 0.25), value: launchGate.isVisible)
+                // Forced update (`AppVersionGate`): above everything, signed in or not.
+                .overlay {
+                    if versionGate.updateRequired { UpdateRequiredView() }
+                }
+                .task { await versionGate.check() }
         }
         .onChange(of: scenePhase) { _, newPhase in
             // Detached unconditionally — a sign-out clears `userSession`, and gating on it would
@@ -361,6 +367,7 @@ struct PPTAMinimalApp: App {
                 LockReconciler.shared.stop()
                 return
             }
+            if newPhase == .active { Task { await versionGate.check() } }
             guard newPhase == .active, viewModel.userSession != nil else { return }
             Task { @MainActor in
                 // First, and not awaited behind the rest: a coach lock whose push was dropped is

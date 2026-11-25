@@ -740,6 +740,19 @@ struct PeerOrderTests {
     }
 }
 
+struct AppVersionGateTests {
+    @Test func olderBuildsMustUpdate() {
+        #expect(AppVersionGate.isUpdateRequired(currentBuild: 5, minimumBuild: 6))
+        #expect(!AppVersionGate.isUpdateRequired(currentBuild: 6, minimumBuild: 6))
+        #expect(!AppVersionGate.isUpdateRequired(currentBuild: 7, minimumBuild: 6))
+    }
+
+    @Test func unknownIsAllowed() {
+        #expect(!AppVersionGate.isUpdateRequired(currentBuild: nil, minimumBuild: 6))
+        #expect(!AppVersionGate.isUpdateRequired(currentBuild: 5, minimumBuild: nil))
+    }
+}
+
 struct RoleRequestDecodingTests {
     @Test func peerAndLegacyRolesDecode() throws {
         for role in ["peer", "coach", "trainee"] {
