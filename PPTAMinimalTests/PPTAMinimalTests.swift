@@ -776,6 +776,48 @@ struct AppVersionGateTests {
     }
 }
 
+struct AnnouncementTests {
+    private let base: [String: Any] = ["id": "survey-dec", "title": "Got 2 minutes?", "body": "Tell us how Peers are going."]
+
+    @Test func parsesTextOnlyAndLinkButton() throws {
+        let plain = try #require(AppVersionGate.parseAnnouncement(base))
+        #expect(plain.button == nil && plain.url == nil)
+
+        var linked = base
+        linked["button"] = "Take the survey"
+        linked["url"] = "https://forms.gle/abc"
+        let a = try #require(AppVersionGate.parseAnnouncement(linked))
+        #expect(a.button == "Take the survey" && a.url?.absoluteString == "https://forms.gle/abc")
+    }
+
+    @Test func dropsBadLinksAndRejectsMissingText() {
+        var badURL = base
+        badURL["button"] = "Open"
+        badURL["url"] = "javascript:alert(1)"
+        #expect(AppVersionGate.parseAnnouncement(badURL)?.button == nil)
+
+        var buttonOnly = base
+        buttonOnly["button"] = "Open"
+        #expect(AppVersionGate.parseAnnouncement(buttonOnly)?.button == nil)
+
+        var noTitle = base
+        noTitle["title"] = "  "
+        #expect(AppVersionGate.parseAnnouncement(noTitle) == nil)
+    }
+
+    @Test func showsOncePerIdWithinBuildRange() throws {
+        var ranged = base
+        ranged["maxBuild"] = 6
+        let a = try #require(AppVersionGate.parseAnnouncement(ranged))
+        #expect(AppVersionGate.shouldShow(a, currentBuild: 6, seenIds: []))
+        #expect(!AppVersionGate.shouldShow(a, currentBuild: 7, seenIds: []))
+        #expect(!AppVersionGate.shouldShow(a, currentBuild: 6, seenIds: ["survey-dec"]))
+        #expect(!AppVersionGate.shouldShow(a, currentBuild: nil, seenIds: []))
+        let open = try #require(AppVersionGate.parseAnnouncement(base))
+        #expect(AppVersionGate.shouldShow(open, currentBuild: nil, seenIds: []))
+    }
+}
+
 struct RoleRequestDecodingTests {
     @Test func peerAndLegacyRolesDecode() throws {
         for role in ["peer", "coach", "trainee"] {

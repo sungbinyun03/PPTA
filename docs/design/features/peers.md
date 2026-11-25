@@ -35,7 +35,7 @@ pushes. Plain friends see neither (later they'll see stat updates in the feed; r
 | Accepted push / local fallback | `Peer Request` / `Sam Trainee accepted your Peer request! 🎉` |
 | Friends tab, incoming request | `Wants to be your Peer` |
 | Friends tab, outgoing request | `Peer request` |
-| Friends tab, empty | `Add a friend to get started. Friends can become your peers.` |
+| Friends tab, empty | `Add a Friend to get started. Friends can become your Peers.` |
 | Home row title | `Peers` |
 | Home tip, no peers | `Add a Friend, then open their profile and tap Add as Peer. Peers hold each other accountable.` |
 | Home tip, a peer hit their limit | `A Peer hit their screen time limit (orange ring). Open their profile and lock them!` |

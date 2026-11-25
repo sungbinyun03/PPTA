@@ -10,6 +10,7 @@ How PPTA behaves and why, feature by feature, with every change logged in the
 | Coach notifications (what coaches are told, exact copy) | Live | [features/coach-notifications.md](features/coach-notifications.md) |
 | Trainee notifications (screen time warnings, locks) | Live | [features/trainee-notifications.md](features/trainee-notifications.md) |
 | Peers (two-way accountability; replaced coach/trainee) | Live | [features/peers.md](features/peers.md) |
+| Announcements and forced update (`config/app`) | Build 6 | [features/announcements.md](features/announcements.md) |
 | Friends and roles (requests, notifications) | Live | [features/friends-and-roles.md](features/friends-and-roles.md) |
 | Locks and snoozes (coach actions, delivery, resend, midnight) | Live | [features/locks-and-snoozes.md](features/locks-and-snoozes.md) |
 | App icon badge (red count of things waiting on you) | Live | [features/app-badge.md](features/app-badge.md) |

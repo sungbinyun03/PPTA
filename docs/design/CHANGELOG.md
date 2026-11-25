@@ -5,6 +5,11 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+## 2026-11-24: Announcements from config/app
+- **Added** an optional `announcement` in Firestore `config/app` (id, title, body, optional link
+  button, optional build range), shown once per id as an app alert (features/announcements.md).
+- Why: surveys and "please update" messages without a new build.
+
 ## 2026-11-24: Peer limit shown on the profile button
 - **Changed** when you or they already have 10 Peers, the profile's `Add as Peer` / `Accept Peer`
   button is greyed out: `Sam has the max 10 Peers` / `You have the max 10 Peers` (Decline still works).

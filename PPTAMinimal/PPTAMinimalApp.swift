@@ -356,7 +356,15 @@ struct PPTAMinimalApp: App {
                 .animation(.easeOut(duration: 0.25), value: launchGate.isVisible)
                 // Forced update (`AppVersionGate`): above everything, signed in or not.
                 .overlay {
-                    if versionGate.updateRequired { UpdateRequiredView() }
+                    if versionGate.updateRequired {
+                        UpdateRequiredView()
+                    } else if let announcement = versionGate.announcement, !launchGate.isVisible {
+                        // Announcement from config/app, once per id (`AppVersionGate`).
+                        AnnouncementOverlay(announcement: announcement) {
+                            withAnimation(.easeOut(duration: 0.2)) { versionGate.dismissAnnouncement() }
+                        }
+                        .zIndex(1000)
+                    }
                 }
                 .task { await versionGate.check() }
         }
