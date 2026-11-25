@@ -201,6 +201,17 @@ test('roleRequests: read by parties, never written by clients (R1-R2)', async ()
   await assertFails(deleteDoc(doc(a, 'roleRequests', 'r1')));
 });
 
+test('config: readable by anyone, never written by clients (C1-C2)', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'config', 'app'), { minimumBuild: 6 });
+  });
+  // C1 the update check runs before sign-in
+  await assertSucceeds(getDoc(doc(anon(), 'config', 'app')));
+  await assertSucceeds(getDoc(doc(as('alice'), 'config', 'app')));
+  // C2 only the console sets it
+  await assertFails(setDoc(doc(as('alice'), 'config', 'app'), { minimumBuild: 1 }));
+});
+
 test('everything else is server-only (X1)', async () => {
   const a = as('alice');
   // X1 MercyRequestService.swift:21-57 (dead code) plus collections that never had a rule

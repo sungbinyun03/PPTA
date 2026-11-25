@@ -57,6 +57,12 @@ service cloud.firestore {
                                  || resource.data.targetId == request.auth.uid);
     }
 
+    // config/app: minimumBuild for the "Update required" screen. Read before sign-in, so open to
+    // everyone; written only in the console.
+    match /config/{doc} {
+      allow read: if true;
+    }
+
     // Everything else (lockRequests, unlockRequests, mercyRequests, anything new) is
     // server-only and denied by default.
   }
