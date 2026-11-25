@@ -723,6 +723,29 @@ struct PeerActionTests {
         #expect(action(incoming: true).title == "Accept Peer" && action(incoming: true).secondaryTitle == "Decline")
         #expect(action(outgoing: true).title == "Requested" && !action(outgoing: true).enabled)
     }
+
+    private func limited(mine: Int = 0, theirs: Int = 0, incoming: Bool = false, peer: Bool = false) -> FriendProfileViewModel.ActionConfig {
+        FriendProfileViewModel.peerAction(friends: true, isPeer: peer, incoming: incoming, outgoing: false,
+                                          myPeerCount: mine, theirPeerCount: theirs, theirFirstName: "Sam")
+    }
+
+    @Test func peerLimitGreysOutAddAndAccept() {
+        let theirs = limited(theirs: 10)
+        #expect(theirs.title == "Sam has the max 10 Peers" && !theirs.enabled)
+        let mine = limited(mine: 10, theirs: 10)
+        #expect(mine.title == "You have the max 10 Peers" && !mine.enabled)
+        let accept = limited(theirs: 10, incoming: true)
+        #expect(!accept.enabled && accept.secondaryTitle == "Decline" && accept.secondaryEnabled)
+        #expect(limited(mine: 9, theirs: 9).title == "Add as Peer")
+        #expect(limited(mine: 10, peer: true).title == "Remove Peer")
+    }
+
+    @Test func peerCountIsTheUnionWithoutSelf() {
+        var s = UserSettings()
+        s.coachIds = ["a", "b", "me"]
+        s.traineeIds = ["b", "c"]
+        #expect(FriendProfileViewModel.peerCount(s, excluding: "me") == 3)
+    }
 }
 
 struct PeerOrderTests {

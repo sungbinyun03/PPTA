@@ -5,6 +5,11 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+## 2026-11-24: Peer limit shown on the profile button
+- **Changed** when you or they already have 10 Peers, the profile's `Add as Peer` / `Accept Peer`
+  button is greyed out: `Sam has the max 10 Peers` / `You have the max 10 Peers` (Decline still works).
+- Why: say why before the tap instead of an error after it.
+
 ## 2026-11-23: Friend and Peer capitalised; How It Works steps
 - **Changed** every user-facing Friend / Peer is capitalised (app, notification service, shield,
   monitor, server pushes and errors), e.g. `Your Peers have been notified`, `sent you a Friend request`.

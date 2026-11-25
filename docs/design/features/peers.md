@@ -29,6 +29,7 @@ pushes. Plain friends see neither (later they'll see stat updates in the feed; r
 | Where | Text |
 |---|---|
 | Profile button | `Add as Peer` / `Requested` / `Accept Peer` + `Decline` / `Remove Peer` |
+| Profile button, 10-Peer limit (greyed out; Decline still works) | `Sam has the max 10 Peers` / `You have the max 10 Peers` |
 | Profile role line | `Peer` / `Friend` |
 | Request push / local fallback | `Peer Request` / `Sam Trainee wants to be your Peer. 🤝` |
 | Accepted push / local fallback | `Peer Request` / `Sam Trainee accepted your Peer request! 🎉` |
@@ -36,13 +37,13 @@ pushes. Plain friends see neither (later they'll see stat updates in the feed; r
 | Friends tab, outgoing request | `Peer request` |
 | Friends tab, empty | `Add a friend to get started. Friends can become your peers.` |
 | Home row title | `Peers` |
-| Home tip, no peers | `Add a friend, then open their profile and tap Add as Peer. Peers hold each other accountable.` |
+| Home tip, no peers | `Add a Friend, then open their profile and tap Add as Peer. Peers hold each other accountable.` |
 | Home tip, a peer hit their limit | `A Peer hit their screen time limit (orange ring). Open their profile and lock them!` |
 | Home tip, you're locked (no badge) | `Open a Peer's profile and tap Ask for 10 Min.` |
 | Avatar tip, peer not set up | `This Peer hasn't fully set their App Limits yet — remind them to get set up so they can start locking in!` |
 | Setup card item | `Peers` |
 | Remove friend confirm | `This removes Sam as a Friend and ends any Peer link between you. You can add them again later.` |
-| Cap errors | `You already have 10 Peers.` / `Sam already has 10 peers.` |
+| Cap errors | `You already have 10 Peers.` / `Sam already has 10 Peers.` |
 | Can't remove while locked | `You can't remove a Peer while your apps are locked.` |
 | One-time note | `Coaches and trainees are now Peers` / `Peers can lock each other and give each other extra time.` / `Got it` |
 | Update required (forced update) | `Update required` / `This version of PPTA is no longer supported. Update to keep using it.` / `Update` |
@@ -72,6 +73,8 @@ Other copy changed from coach/trainee to peer: see the CHANGELOG entry (2026-11-
   pushes and errors), taglines included, because they're app terms. "Peer Pressure" is the brand.
 - 2026-11-23: How It Works step 2 mentions Friends' high-level updates with `(Coming Soon)` until the
   feed ships; step 3 is `Make Friends your Peers`.
+- 2026-11-24: At the 10-Peer limit (either side) the profile's Add as Peer / Accept Peer button is
+  greyed out and says why, instead of failing on tap. The server still enforces the limit.
 
 ## Where it lives
 

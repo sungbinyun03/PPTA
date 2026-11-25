@@ -206,7 +206,10 @@ final class FriendProfileViewModel: ObservableObject {
 
             peerAction = Self.peerAction(
                 friends: friends, isPeer: peer,
-                incoming: !incomingFromOther.isEmpty, outgoing: !outgoingToOther.isEmpty
+                incoming: !incomingFromOther.isEmpty, outgoing: !outgoingToOther.isEmpty,
+                myPeerCount: Self.peerCount(mySettings, excluding: uid),
+                theirPeerCount: otherSettings.map { Self.peerCount($0, excluding: otherUserId) } ?? 0,
+                theirFirstName: name.firstNameOnly
             )
 
             hasLoadedOnce = true
@@ -551,13 +554,42 @@ final class FriendProfileViewModel: ObservableObject {
 
     // MARK: - Action state mapping
 
+    /// Most Peers anyone can have. The server (`role-requests`, PEER_LIMIT) enforces the same number.
+    nonisolated static let peerLimit = 10
+
+    /// A user's Peers: everyone in coachIds or traineeIds (a Peer is in both), not counting themselves.
+    nonisolated static func peerCount(_ settings: UserSettings, excluding uid: String) -> Int {
+        Set(settings.coachIds + settings.traineeIds).subtracting([uid]).count
+    }
+
     /// The peer button. Pending requests of any role count (older builds send coach / trainee).
     /// No Cancel on "Requested": cancelling lives on the Friends-tab "Pending" row.
-    nonisolated static func peerAction(friends: Bool, isPeer: Bool, incoming: Bool, outgoing: Bool) -> ActionConfig {
+    /// Add / Accept are greyed out with the reason when either side already has `peerLimit` Peers
+    /// (Decline stays available).
+    nonisolated static func peerAction(
+        friends: Bool, isPeer: Bool, incoming: Bool, outgoing: Bool,
+        myPeerCount: Int = 0, theirPeerCount: Int = 0, theirFirstName: String = "They"
+    ) -> ActionConfig {
         if !friends { return .init(title: "Add as Peer", enabled: false) }
         if isPeer { return .init(title: "Remove Peer", enabled: true, isDestructive: true) }
-        if incoming { return .init(title: "Accept Peer", enabled: true, secondaryTitle: "Decline", secondaryEnabled: true) }
-        if outgoing { return .init(title: "Requested", enabled: false) }
+        if outgoing && !incoming { return .init(title: "Requested", enabled: false) }
+
+        let limitTitle: String? = {
+            if myPeerCount >= peerLimit { return "You have the max \(peerLimit) Peers" }
+            if theirPeerCount >= peerLimit {
+                let who = theirFirstName.isEmpty ? "They" : theirFirstName
+                return "\(who) \(who == "They" ? "have" : "has") the max \(peerLimit) Peers"
+            }
+            return nil
+        }()
+
+        if incoming {
+            if let limitTitle {
+                return .init(title: limitTitle, enabled: false, secondaryTitle: "Decline", secondaryEnabled: true)
+            }
+            return .init(title: "Accept Peer", enabled: true, secondaryTitle: "Decline", secondaryEnabled: true)
+        }
+        if let limitTitle { return .init(title: limitTitle, enabled: false) }
         return .init(title: "Add as Peer", enabled: true)
     }
 }
