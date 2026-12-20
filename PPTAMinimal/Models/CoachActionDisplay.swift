@@ -174,22 +174,3 @@ struct CoachActionDisplay: Equatable {
         }
     }
 }
-
-/// Which note tooltip opens by itself on Home. Pure bookkeeping over opaque keys (a lock id, or a
-/// trainee id plus request note); the views own the state. A dismissed key stays closed until it
-/// leaves the candidates, so a NEW lock or request (new key) opens again.
-enum TooltipDefaultOpen {
-    /// Arrival order with keys that are gone dropped and new ones appended (in `candidates` order).
-    /// Requests carry no timestamp, so first-seen order is the best "most recent" available.
-    static func updatedArrival(_ arrival: [String], candidates: [String]) -> [String] {
-        arrival.filter(candidates.contains) + candidates.filter { !arrival.contains($0) }
-    }
-
-    /// The most recently arrived candidate, or nil when it was dismissed. Older candidates never
-    /// take over once the latest is dismissed.
-    static func pick(candidates: [String], arrival: [String], dismissed: Set<String>) -> String? {
-        let latest = candidates.max { (arrival.firstIndex(of: $0) ?? -1) < (arrival.firstIndex(of: $1) ?? -1) }
-        guard let latest, !dismissed.contains(latest) else { return nil }
-        return latest
-    }
-}

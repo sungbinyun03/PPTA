@@ -48,6 +48,10 @@ final class StatusCenterViewModel: ObservableObject {
     /// a coach lock" wait for this.
     @Published private(set) var hasOwnSettingsSnapshot = false
 
+    /// Bumped whenever today's received notes change (`ReceivedNotes`), so views re-read them.
+    @Published private(set) var notesVersion = 0
+    private var notesObserver: NSObjectProtocol?
+
     private let usersRepo = UserRepository()
     private let settingsRepo = UserSettingsRepository()
     private let firestoreService = FirestoreService() // for phone->uid fallback
@@ -133,6 +137,13 @@ final class StatusCenterViewModel: ObservableObject {
     /// the `UserSettings` Codable, so a full-doc save from here could write a stale locker back.
     /// Reads the raw dictionary because `lockCommand` and its note are not in the Codable.
     private func attachOwnSettingsListener(for uid: String) {
+        if notesObserver == nil {
+            notesObserver = NotificationCenter.default.addObserver(
+                forName: ReceivedNotes.didChange, object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.notesVersion += 1 }
+            }
+        }
         guard ownSettingsListenerUid != uid else { return }
         detachOwnSettingsListener()
         ownSettingsListenerUid = uid
@@ -154,6 +165,11 @@ final class StatusCenterViewModel: ObservableObject {
                 let actions = CoachActionDisplay.derive(
                     from: data, uid: uid, cache: LockNoteCache.load(uid: uid), now: now
                 )
+                // Keep the day's notes on this phone for each Peer's profile.
+                for (peerId, a) in actions {
+                    ReceivedNotes.record(peerId: peerId, kind: .lock, note: a.lockNote)
+                    ReceivedNotes.record(peerId: peerId, kind: .extraTime, note: a.snoozeNote)
+                }
                 if self.coachActions != actions { self.coachActions = actions }
                 if !self.hasOwnSettingsSnapshot { self.hasOwnSettingsSnapshot = true }
 
@@ -168,6 +184,20 @@ final class StatusCenterViewModel: ObservableObject {
         ownSettingsListenerUid = nil
         coachActions = [:]
         hasOwnSettingsSnapshot = false
+    }
+
+    // MARK: - Today's notes (on this phone)
+
+    /// Today's notes from this Peer, newest first, as shown on their profile.
+    func todaysNotes(from peerId: String) -> [String] {
+        _ = notesVersion
+        return ReceivedNotes.today(from: peerId).map(\.line)
+    }
+
+    /// This Peer's most recent note today, for the badge tooltips on Home.
+    func latestNote(from peerId: String) -> String? {
+        _ = notesVersion
+        return ReceivedNotes.today(from: peerId).first?.note
     }
 
     // MARK: - Real-time trainee status listeners
@@ -190,6 +220,7 @@ final class StatusCenterViewModel: ObservableObject {
                     let requestedCoachIds = data["snoozeRequestedCoachIds"] as? [String] ?? []
                     let isRequestingSnoozeFromMe = self.currentUserId.map(requestedCoachIds.contains) ?? false
                     let snoozeRequestMessage = ActionMessage.snoozeRequestMessage(from: data, coachUID: self.currentUserId)
+                    ReceivedNotes.record(peerId: traineeId, kind: .askForTime, note: snoozeRequestMessage)
 
                     // Update in-place without a full re-fetch.
                     if let idx = self.trainees.firstIndex(where: { $0.id == traineeId }) {

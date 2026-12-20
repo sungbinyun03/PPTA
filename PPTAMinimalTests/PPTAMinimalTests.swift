@@ -609,23 +609,6 @@ struct CoachActionDisplayTests {
         #expect(CoachActionDisplay(lock: nil, halo: true).haloTooltip(coachFirstName: "Alex") == "Alex gave you 10 minutes. Enjoy the break!")
     }
 
-    // MARK: default-open tooltip selection
-
-    @Test func defaultOpenPicksLatestArrivalAndStaysClosedOnceDismissed() {
-        var arrival = TooltipDefaultOpen.updatedArrival([], candidates: ["a", "b"])
-        #expect(TooltipDefaultOpen.pick(candidates: ["a", "b"], arrival: arrival, dismissed: []) == "b")
-        arrival = TooltipDefaultOpen.updatedArrival(arrival, candidates: ["a", "b", "c"])
-        #expect(arrival == ["a", "b", "c"])
-        #expect(TooltipDefaultOpen.pick(candidates: ["c", "a", "b"], arrival: arrival, dismissed: ["b"]) == "c")
-        // The latest being dismissed does not hand the popover to an older one.
-        #expect(TooltipDefaultOpen.pick(candidates: ["a", "b", "c"], arrival: arrival, dismissed: ["c"]) == nil)
-        #expect(TooltipDefaultOpen.pick(candidates: [], arrival: arrival, dismissed: []) == nil)
-    }
-
-    @Test func defaultOpenArrivalDropsGoneKeys() {
-        #expect(TooltipDefaultOpen.updatedArrival(["a", "b"], candidates: ["b", "c"]) == ["b", "c"])
-    }
-
     @Test func activeLockCarriesLockIdForDefaultOpen() {
         let data: [String: Any] = ["traineeStatus": "cutOff", "lockedByUID": "c1",
                                    "lockCommand": ["id": "L1", "action": "lock", "by": "c1", "message": "hi"]]
@@ -824,5 +807,44 @@ struct RoleRequestDecodingTests {
             let decoded = try JSONDecoder().decode([RoleRequestRole].self, from: Data(#"["\#(role)"]"#.utf8))
             #expect(decoded.first?.rawValue == role)
         }
+    }
+}
+
+struct ReceivedNotesTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private var cal: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+    private func store() -> UserDefaults {
+        let name = "ReceivedNotesTests.\(UUID().uuidString)"
+        return UserDefaults(suiteName: name)!
+    }
+
+    @Test func keepsTodaysNotesPerPeerNewestFirstWithoutDuplicates() {
+        let d = store()
+        #expect(ReceivedNotes.record(peerId: "sam", kind: .lock, note: "phone down", at: now.addingTimeInterval(-3600), defaults: d, now: now, calendar: cal))
+        #expect(ReceivedNotes.record(peerId: "sam", kind: .extraTime, note: " ok  fine ", at: now.addingTimeInterval(-60), defaults: d, now: now, calendar: cal))
+        // Same note from the listener and the push: once.
+        #expect(!ReceivedNotes.record(peerId: "sam", kind: .lock, note: "phone down", defaults: d, now: now, calendar: cal))
+        #expect(!ReceivedNotes.record(peerId: "sam", kind: .askForTime, note: "   ", defaults: d, now: now, calendar: cal))
+        ReceivedNotes.record(peerId: "alex", kind: .lock, note: "not Sam", defaults: d, now: now, calendar: cal)
+        let today = ReceivedNotes.today(from: "sam", defaults: d, now: now, calendar: cal)
+        #expect(today.map(\.line) == ["⏳ ok fine", "🔒 phone down"])
+    }
+
+    @Test func clearsAtMidnight() {
+        let d = store()
+        let yesterday = cal.startOfDay(for: now).addingTimeInterval(-60)
+        #expect(!ReceivedNotes.record(peerId: "sam", kind: .lock, note: "old", at: yesterday, defaults: d, now: now, calendar: cal))
+        ReceivedNotes.record(peerId: "sam", kind: .lock, note: "today", defaults: d, now: now, calendar: cal)
+        let tomorrow = cal.startOfDay(for: now).addingTimeInterval(24 * 3600 + 60)
+        #expect(ReceivedNotes.today(from: "sam", defaults: d, now: tomorrow, calendar: cal).isEmpty)
+    }
+
+    @Test func recordsFromPushes() {
+        let d = store()
+        ReceivedNotes.record(fromPush: ["type": "lock", "by": "sam", "cmd": "c1", "message": "stop"], defaults: d)
+        ReceivedNotes.record(fromPush: ["type": "mercyRequest", "uid": "kim", "message": "just 10"], defaults: d)
+        ReceivedNotes.record(fromPush: ["type": "traineeStatus", "uid": "kim", "message": "x"], defaults: d)
+        #expect(ReceivedNotes.today(from: "sam", defaults: d).map(\.line) == ["🔒 stop"])
+        #expect(ReceivedNotes.today(from: "kim", defaults: d).map(\.line) == ["🛐 just 10"])
     }
 }

@@ -27,3 +27,13 @@ Three tabs:
   with today / week / year / all time. Settings stays for settings.
 
 ## Open questions
+
+## Server activity log (explored 2026-12-20, not built)
+- Shape agreed for later: one `activity` entry per event with an `audience` list (actor, target,
+  the subject's Peers), not one copy per recipient. One write per event; reads only cost for
+  entries returned to you. Today-only query needs an (audience, createdAt) index; TTL on `expireAt`.
+- Would cover every feed item (locks, extra time, asks, hit limit, App Limits changed, Friend
+  requests) and make notes survive missed pushes and reinstalls.
+- Rough cost at 500 users: ~$1/month typical, under ~$10/month heavy.
+- Parked: notes live on the phone for now (features/peers.md). The unbuilt code is on the local
+  branch `backup/server-log`.

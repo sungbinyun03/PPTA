@@ -18,12 +18,7 @@ struct TraineeCoachView: View {
     @State private var showNoPeersInfo = false
     @State private var showAttentionInfo = false
     @State private var showAskCoachInfo = false
-    /// Default-open tooltips: keys already dismissed, and the order snooze requests first arrived in
-    /// (a request has no timestamp). See `TooltipDefaultOpen`.
-    @State private var dismissedTooltipKeys: Set<String> = []
-    @State private var requestArrival: [String] = []
-    /// A shield-notification handoff to the hand-hint popover (limit lock) is on its way: it wins, so no
-    /// default-open tooltip.
+    /// A shield-notification handoff to the hand-hint popover (limit lock) is on its way.
     @State private var askCoachWins = false
     /// A shield-notification handoff to the lock tooltip of the coach holding my lock: forces it open
     /// (note or fallback sentence, dismissed before or not) until it is closed.
@@ -39,15 +34,6 @@ struct TraineeCoachView: View {
         PeerOrder.sorted(viewModel.peers, lockedMeId: lockHolderId)
     }
 
-    /// Snooze requests that carry a note, keyed by trainee + note so a changed note counts as new.
-    private var requestKeys: [String: String] {
-        var keys: [String: String] = [:]
-        for t in viewModel.trainees where t.traineeStatus == .cutOff && t.isRequestingSnoozeFromMe {
-            if let note = t.snoozeRequestMessage { keys[t.id] = "request|\(t.id)|\(note)" }
-        }
-        return keys
-    }
-
     /// The coach who locked me, while that lock is on.
     private var lockHolderId: String? {
         viewModel.coaches.first { viewModel.coachActions[$0.id]?.lock == .active }?.id
@@ -58,53 +44,15 @@ struct TraineeCoachView: View {
         viewModel.coachActions.values.contains { $0.lock == .active }
     }
 
-    /// Key of the coach whose lock note should be open: the coach holding my lock, with a note; or the
-    /// shield handoff, which opens it regardless.
+    /// The only tooltip that opens by itself: the shield-notification handoff to the lock badge of the
+    /// Peer holding my lock (tapping the notification asked for it). Notes never pop open on their own
+    /// (2026-12-20); they're behind the badges and on the Peer's profile.
     private var lockTooltipKey: (coachId: String, key: String)? {
         if let handoffLock, handoffLock.coachId == lockHolderId { return handoffLock }
-        guard !askCoachWins, !showAskCoachInfo else { return nil }
-        for coach in viewModel.coaches {
-            if let a = viewModel.coachActions[coach.id], a.lock == .active, a.lockNote != nil, let id = a.lockId,
-               !dismissedTooltipKeys.contains("lock|\(id)") {
-                return (coach.id, "lock|\(id)")
-            }
-        }
         return nil
-    }
-
-    /// Coach whose snooze note should be open: a running snooze with a note. Same tier as the lock note
-    /// (they are different states, so rarely both), after the ask-a-coach popover.
-    private var snoozeTooltipKey: (coachId: String, key: String)? {
-        guard !askCoachWins, !showAskCoachInfo, lockTooltipKey == nil else { return nil }
-        for coach in viewModel.coaches {
-            if let a = viewModel.coachActions[coach.id], a.halo, a.snoozeNote != nil, let id = a.snoozeId,
-               !dismissedTooltipKeys.contains("snooze|\(id)") {
-                return (coach.id, "snooze|\(id)")
-            }
-        }
-        return nil
-    }
-
-    /// Trainee id and key of the latest snooze request to open. One popover at a time: my own lock note
-    /// or snooze note (or the ask-a-coach popover) takes precedence.
-    private var requestTooltipKey: (traineeId: String, key: String)? {
-        guard !askCoachWins, !showAskCoachInfo, lockTooltipKey == nil, snoozeTooltipKey == nil else { return nil }
-        let keys = requestKeys
-        guard let key = TooltipDefaultOpen.pick(candidates: Array(keys.values).sorted(), arrival: requestArrival,
-                                                dismissed: dismissedTooltipKeys),
-              let id = keys.first(where: { $0.value == key })?.key else { return nil }
-        return (id, key)
-    }
-
-    private func trackRequests() {
-        let ordered = sortedPeers.compactMap { requestKeys[$0.id] }
-        requestArrival = TooltipDefaultOpen.updatedArrival(requestArrival, candidates: ordered)
-        // A request that is gone may be asked again with the same note; that is a new request.
-        dismissedTooltipKeys = dismissedTooltipKeys.filter { !$0.hasPrefix("request|") || ordered.contains($0) }
     }
 
     private func tooltipDismissed(_ key: String) {
-        dismissedTooltipKeys.insert(key)
         if handoffLock?.key == key { handoffLock = nil }
     }
 
@@ -115,8 +63,6 @@ struct TraineeCoachView: View {
         // A coach lock is on but that coach isn't loaded yet: wait (re-runs when the coaches arrive).
         if coachLockActive && lockHolderId == nil { return }
         guard notifications.consumeCoachesPopoverRequest() else { return }
-        // Wins over a default-open tooltip, which then stays closed for this lock/request.
-        if let key = lockTooltipKey?.key ?? snoozeTooltipKey?.key ?? requestTooltipKey?.key { dismissedTooltipKeys.insert(key) }
         // Coach lock: open that coach's lock tooltip (the circle waits for the launch gate and the
         // transition itself, like any default-open one).
         if let holder = lockHolderId {
@@ -180,6 +126,8 @@ struct TraineeCoachView: View {
                         let status = peer.traineeStatus ?? .noStatus
                         let action = viewModel.coachActions[peer.id]
                         let first = peer.name.firstNameOnly
+                        // Badge tooltips show this Peer's most recent note today, whichever action it came with.
+                        let latest = viewModel.latestNote(from: peer.id)
                         Button {
                             selectedPerson = peer
                         } label: {
@@ -190,10 +138,10 @@ struct TraineeCoachView: View {
                                 showSetupWarning: status == .noStatus || peer.timeLimitMinutes == 0,
                                 showSnoozeRequest: status == .cutOff && peer.isRequestingSnoozeFromMe,
                                 lockBadge: action?.lock,
-                                lockTooltip: action?.tooltip(coachFirstName: first),
+                                lockTooltip: action?.tooltip(coachFirstName: first).map { latest.map(ActionMessage.quoted) ?? $0 },
                                 halo: action?.halo ?? false,
-                                haloTooltip: action?.haloTooltip(coachFirstName: first),
-                                snoozeRequestNote: status == .cutOff ? peer.snoozeRequestMessage : nil,
+                                haloTooltip: action?.haloTooltip(coachFirstName: first).map { latest.map(ActionMessage.quoted) ?? $0 },
+                                snoozeRequestNote: status == .cutOff ? (latest ?? peer.snoozeRequestMessage) : nil,
                                 autoOpenKey: autoOpenKey(for: peer.id),
                                 onAutoOpenDismiss: tooltipDismissed
                             )
@@ -207,22 +155,17 @@ struct TraineeCoachView: View {
             .scrollIndicators(.hidden)
         }
         .task { await viewModel.refresh() }
-        .onChange(of: requestKeys, initial: true) { _, _ in trackRequests() }
         // The sheet can end the relationship (unfriend, remove as peer), so re-read
         // the circles on dismiss instead of waiting for `.task` to run again on next appear.
         .sheet(item: $selectedPerson, onDismiss: { Task { await viewModel.refresh() } }) { person in
             FriendProfileSheetView(otherUserId: person.id, snapshot: person.profileSnapshot,
-                                   receivedNotes: viewModel.coachActions[person.id]?.receivedNotes ?? [])
+                                   receivedNotes: viewModel.todaysNotes(from: person.id))
         }
     }
 
-    /// One default-open tooltip per avatar: what this peer did to me (lock / extra time note) first,
-    /// then their request to me.
+    /// Only the shield handoff opens a tooltip by itself (see `lockTooltipKey`).
     private func autoOpenKey(for id: String) -> String? {
-        if lockTooltipKey?.coachId == id { return lockTooltipKey?.key }
-        if snoozeTooltipKey?.coachId == id { return snoozeTooltipKey?.key }
-        if requestTooltipKey?.traineeId == id { return requestTooltipKey?.key }
-        return nil
+        lockTooltipKey?.coachId == id ? lockTooltipKey?.key : nil
     }
 
     private func infoButton(isPresented: Binding<Bool>, _ text: String) -> some View {

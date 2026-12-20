@@ -109,6 +109,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             completionHandler(.noData)
             return
         }
+        ReceivedNotes.record(fromPush: notification)
         // Every server push carries this user's app icon total (badge.js); a silent one can only set
         // it from here.
         if let badge = AppBadge.count(fromPush: notification) {
@@ -287,6 +288,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        // An ask for more time doesn't wake the app or the NSE; this is where it lands while open.
+        ReceivedNotes.record(fromPush: notification.request.content.userInfo)
         Task { @MainActor in
             await UserSettingsManager.shared.applyPendingStatusIfNeeded()
         }
@@ -299,6 +302,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        ReceivedNotes.record(fromPush: response.notification.request.content.userInfo)
         let type = response.notification.request.content.userInfo["type"] as? String
         if type == ShieldHandoff.requestMoreTimeType {
             Task { @MainActor in

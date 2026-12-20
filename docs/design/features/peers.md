@@ -23,6 +23,13 @@ pushes. Plain friends see neither (later they'll see stat updates in the feed; r
   any see a one-time note.
 - Builds before peers (build 5 and older) still work against the same data: they see each peer as
   both a coach and a trainee, and any request they send is accepted as a peer link.
+- Notes: every note a Peer sends you today (with a lock, 10 more minutes, or an ask for time) is on
+  their profile, newest first, and clears at midnight. The badge tooltips on Home show their most
+  recent note. Tooltips never pop open by themselves; tap a badge to see one. The note is still in
+  the notification. Notes are kept on this phone (App Group), recorded by the notification service
+  extension while PPTA is closed and by the app while open; one can be missed if its push never
+  arrives and the lock is replaced before the app opens. A server log is parked
+  (roadmap/tabs-and-feed.md).
 
 ## Copy
 
@@ -77,8 +84,15 @@ Other copy changed from coach/trainee to peer: see the CHANGELOG entry (2026-11-
   greyed out and says why, instead of failing on tap. The server still enforces the limit.
 - 2026-12-20: The profile shows one remove button at a time: `Remove Peer` for a Peer, `Remove Friend`
   otherwise. A Peer must be removed as a Peer before they can be removed as a Friend.
+- 2026-12-20: Notes no longer pop open on Home avatars. A Peer's notes from today live on their
+  profile (cleared at midnight); tooltips show their latest note. Stored on the phone for now; a
+  server log was explored and parked.
 
 ## Where it lives
+
+- Today's notes: `ReceivedNotes` in `PPTAMinimal/Models/ActionMessage.swift`; recorded in
+  `PPTANotificationService/NotificationService.swift`, the push handlers in `PPTAMinimalApp.swift`
+  and the listeners in `StatusCenterViewModel` (`todaysNotes`, `latestNote`).
 
 - Server: `cloudrunfunctions/role-requests.js` (`acceptAsPeers`, `peerLinkWrites`, `PEER_LIMIT`,
   `pendingRequestBetween`); tests in `test_role_requests_friends.js`.

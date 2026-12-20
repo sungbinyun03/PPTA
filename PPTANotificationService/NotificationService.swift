@@ -40,6 +40,11 @@ class NotificationService: UNNotificationServiceExtension {
         content = request.content
 
         let payload = request.content.userInfo
+        // Keep today's note for the Peer's profile, even though PPTA may be closed. Only pushes for
+        // the signed-in account (a lock / extra-time push names the recipient in `uid`).
+        if let uid = payload["uid"] as? String, uid == LocalSettingsStore.loadCurrentUserId() {
+            ReceivedNotes.record(fromPush: payload)
+        }
         guard let command = PushCommand(payload) else {
             deliver()
             return

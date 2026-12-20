@@ -261,7 +261,7 @@ struct FriendsView: View {
             FriendProfileSheetView(
                 otherUserId: target.id,
                 snapshot: .init(name: target.name, profilePicUrl: target.profilePicUrl?.absoluteString),
-                receivedNotes: statusCenter.coachActions[target.id]?.receivedNotes ?? []
+                receivedNotes: statusCenter.todaysNotes(from: target.id)
             )
         }
         .alert("Contacts Permission Required", isPresented: $showContactsPermissionAlert) {

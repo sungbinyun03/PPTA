@@ -79,3 +79,105 @@ enum ActionMessage {
         return "\(firstName) is asking for more time — open their profile to give them 10 minutes."
     }
 }
+
+// MARK: - Notes received today (on this phone)
+
+/// Every note a Peer sent me today (with a lock, 10 more minutes, or an ask for more time), kept on
+/// this phone in the shared App Group defaults so the notification service extension can record a
+/// note while PPTA is closed. Shown on that Peer's profile, newest first; the badge tooltips on Home
+/// show their latest. Pruned to the device's local day, so they clear at midnight.
+///
+/// Recorded from every place a note can reach the phone: the NSE (lock / extra-time pushes), the
+/// app's push handlers, and the app's live listeners (my settings for lock and extra-time notes, each
+/// Peer's settings for asks). The same note from the same Peer for the same action counts once a
+/// day, so those sources don't double up. A note can still be missed if its push never arrives and
+/// the command is replaced before the app next opens; a server log is future work. Compiled into the
+/// app and the NSE.
+enum ReceivedNotes {
+    enum Kind: String, Codable {
+        case lock, extraTime, askForTime
+
+        /// Same emoji as the matching notification.
+        var emoji: String {
+            switch self {
+            case .lock: return "🔒"
+            case .extraTime: return "⏳"
+            case .askForTime: return "🛐"
+            }
+        }
+    }
+
+    struct Entry: Codable, Equatable {
+        let peerId: String
+        let kind: Kind
+        let note: String
+        let at: Date
+
+        /// How it reads on the Peer's profile: the action's emoji, then the note.
+        var line: String { "\(kind.emoji) \(note)" }
+    }
+
+    /// Posted (in the process that recorded it) after a new note is saved, so open screens reload.
+    static let didChange = Notification.Name("ReceivedNotes.didChange")
+
+    private static let storageKey = "receivedNotes.today"
+
+    /// The App Group shared with the NSE (same suite as ShieldSharedStore).
+    static var sharedDefaults: UserDefaults? { UserDefaults(suiteName: "group.com.sungbinyun.com.PPTADev") }
+
+    /// Saves a note unless the same one from the same Peer for the same action is already there today.
+    /// Drops anything from before today. Returns true if it was new.
+    @discardableResult
+    static func record(peerId: String, kind: Kind, note: String?, at: Date = Date(),
+                       defaults: UserDefaults? = ReceivedNotes.sharedDefaults, now: Date = Date(),
+                       calendar: Calendar = .current) -> Bool {
+        guard let note = ActionMessage.clean(note), !peerId.isEmpty, let defaults,
+              at >= calendar.startOfDay(for: now) else { return false }
+        var entries = pruned(load(defaults), now: now, calendar: calendar)
+        guard !entries.contains(where: { $0.peerId == peerId && $0.kind == kind && $0.note == note }) else { return false }
+        entries.append(Entry(peerId: peerId, kind: kind, note: note, at: min(at, now)))
+        save(entries, defaults)
+        NotificationCenter.default.post(name: didChange, object: nil)
+        return true
+    }
+
+    /// Today's notes from this Peer, newest first.
+    static func today(from peerId: String, defaults: UserDefaults? = ReceivedNotes.sharedDefaults,
+                      now: Date = Date(), calendar: Calendar = .current) -> [Entry] {
+        guard let defaults else { return [] }
+        return pruned(load(defaults), now: now, calendar: calendar)
+            .filter { $0.peerId == peerId }
+            .sorted { $0.at > $1.at }
+    }
+
+    /// A lock or extra-time push (`type` lock / unlock, `by`, `message`, optional `at` in ms) or an ask
+    /// for more time (`type: mercyRequest`, `uid`, `message`). Anything else, or no note, records nothing.
+    static func record(fromPush payload: [AnyHashable: Any], defaults: UserDefaults? = ReceivedNotes.sharedDefaults) {
+        guard let type = payload["type"] as? String, let note = payload["message"] as? String else { return }
+        switch type {
+        case "lock", "unlock":
+            guard let by = payload["by"] as? String else { return }
+            let at = (payload["at"] as? String).flatMap(Double.init).map { Date(timeIntervalSince1970: $0 / 1000) } ?? Date()
+            record(peerId: by, kind: type == "lock" ? .lock : .extraTime, note: note, at: at, defaults: defaults)
+        case "mercyRequest":
+            guard let uid = payload["uid"] as? String else { return }
+            record(peerId: uid, kind: .askForTime, note: note, defaults: defaults)
+        default:
+            return
+        }
+    }
+
+    static func pruned(_ entries: [Entry], now: Date, calendar: Calendar) -> [Entry] {
+        let start = calendar.startOfDay(for: now)
+        return entries.filter { $0.at >= start }
+    }
+
+    private static func load(_ defaults: UserDefaults) -> [Entry] {
+        guard let data = defaults.data(forKey: storageKey) else { return [] }
+        return (try? JSONDecoder().decode([Entry].self, from: data)) ?? []
+    }
+
+    private static func save(_ entries: [Entry], _ defaults: UserDefaults) {
+        if let data = try? JSONEncoder().encode(entries) { defaults.set(data, forKey: storageKey) }
+    }
+}

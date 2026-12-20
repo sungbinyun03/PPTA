@@ -6,6 +6,16 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+## 2026-12-20: Today's notes on the Peer's profile; no pop-open notes
+- **Changed** a Peer's profile lists all their notes to you from today, newest first, with the
+  action's emoji (lock, 10 more minutes, ask for time); cleared at midnight. Kept on the phone (App
+  Group), recorded by the notification service extension even when PPTA is closed. Badge tooltips
+  show the Peer's latest note.
+- **Removed** note tooltips opening by themselves on Home (tapping the lock notification still opens
+  the lock tooltip).
+- Why: notes disappeared once a lock or snooze was replaced, and pop-ups were noisy. A server log
+  (for the future feed) was explored and parked (roadmap/tabs-and-feed.md).
+
 ## 2026-12-20: One remove button on the profile
 - **Changed** a Peer's profile shows only `Remove Peer`; `Remove Friend` appears once they're not a
   Peer. Remove Friend confirm: `This removes Sam as a Friend. You can add them again later.`
