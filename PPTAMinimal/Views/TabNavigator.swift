@@ -119,7 +119,7 @@ struct TabNavigator: View {
         }
         .appAlert(
             isPresented: $showPeersNote,
-            title: "Coaches and trainees are now Peers",
+            title: "Coaches and Trainees are now combined into Peers",
             message: "Peers can lock each other and give each other extra time.",
             onDismiss: { Task { await showPermissionsReminderIfNeeded() } }
         )

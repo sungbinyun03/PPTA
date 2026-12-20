@@ -5,6 +5,11 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+
+## 2026-12-20: One-time note title
+- **Changed** `Coaches and trainees are now Peers` → `Coaches and Trainees are now combined into Peers`.
+- Why: says what happened; Coaches and Trainees capitalised like Peers.
+
 ## 2026-11-24: Announcements from config/app
 - **Added** an optional `announcement` in Firestore `config/app` (id, title, body, optional link
   button, optional build range), shown once per id as an app alert (features/announcements.md).

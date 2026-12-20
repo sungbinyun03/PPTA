@@ -45,7 +45,7 @@ pushes. Plain friends see neither (later they'll see stat updates in the feed; r
 | Remove friend confirm | `This removes Sam as a Friend and ends any Peer link between you. You can add them again later.` |
 | Cap errors | `You already have 10 Peers.` / `Sam already has 10 Peers.` |
 | Can't remove while locked | `You can't remove a Peer while your apps are locked.` |
-| One-time note | `Coaches and trainees are now Peers` / `Peers can lock each other and give each other extra time.` / `Got it` |
+| One-time note | `Coaches and Trainees are now combined into Peers` / `Peers can lock each other and give each other extra time.` / `Got it` |
 | Update required (forced update) | `Update required` / `This version of PPTA is no longer supported. Update to keep using it.` / `Update` |
 
 Other copy changed from coach/trainee to peer: see the CHANGELOG entry (2026-11-22).
