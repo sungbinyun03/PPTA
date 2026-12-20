@@ -81,7 +81,9 @@ struct FriendProfileSheetView: View {
                     peerAction: vm.peerAction,
                     onPeerPrimary: { Task { await vm.performPeerPrimary() } },
                     onPeerSecondary: { Task { await vm.performPeerSecondary() } },
-                    onUnfriend: { showUnfriendConfirm = true }
+                    // One remove button at a time: a Peer shows Remove Peer only, so a Peer has to be
+                    // removed as a Peer before they can be removed as a Friend.
+                    onUnfriend: vm.isPeer ? nil : { showUnfriendConfirm = true }
                 )
             }
 
@@ -106,7 +108,7 @@ struct FriendProfileSheetView: View {
                 Button("Remove", role: .destructive) { Task { await vm.unfriend() } }
                 Button("Cancel", role: .cancel) { }
             } message: {
-                Text("This removes \(vm.name) as a Friend and ends any Peer link between you. You can add them again later.")
+                Text("This removes \(vm.name) as a Friend. You can add them again later.")
             }
             // Nothing left to display once the relationship is gone, so close the sheet.
             // FriendsView refreshes on dismiss, which drops them from the list.

@@ -42,7 +42,7 @@ pushes. Plain friends see neither (later they'll see stat updates in the feed; r
 | Home tip, you're locked (no badge) | `Open a Peer's profile and tap Ask for 10 Min.` |
 | Avatar tip, peer not set up | `This Peer hasn't fully set their App Limits yet — remind them to get set up so they can start locking in!` |
 | Setup card item | `Peers` |
-| Remove friend confirm | `This removes Sam as a Friend and ends any Peer link between you. You can add them again later.` |
+| Remove friend confirm | `This removes Sam as a Friend. You can add them again later.` |
 | Cap errors | `You already have 10 Peers.` / `Sam already has 10 Peers.` |
 | Can't remove while locked | `You can't remove a Peer while your apps are locked.` |
 | One-time note | `Coaches and Trainees are now combined into Peers` / `Peers can lock each other and give each other extra time.` / `Got it` |
@@ -75,6 +75,8 @@ Other copy changed from coach/trainee to peer: see the CHANGELOG entry (2026-11-
   feed ships; step 3 is `Make Friends your Peers`.
 - 2026-11-24: At the 10-Peer limit (either side) the profile's Add as Peer / Accept Peer button is
   greyed out and says why, instead of failing on tap. The server still enforces the limit.
+- 2026-12-20: The profile shows one remove button at a time: `Remove Peer` for a Peer, `Remove Friend`
+  otherwise. A Peer must be removed as a Peer before they can be removed as a Friend.
 
 ## Where it lives
 

@@ -6,6 +6,11 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+## 2026-12-20: One remove button on the profile
+- **Changed** a Peer's profile shows only `Remove Peer`; `Remove Friend` appears once they're not a
+  Peer. Remove Friend confirm: `This removes Sam as a Friend. You can add them again later.`
+- Why: removing a Friend silently ended the Peer link too; now it's one deliberate step at a time.
+
 ## 2026-12-20: One-time note title
 - **Changed** `Coaches and trainees are now Peers` → `Coaches and Trainees are now combined into Peers`.
 - Why: says what happened; Coaches and Trainees capitalised like Peers.
