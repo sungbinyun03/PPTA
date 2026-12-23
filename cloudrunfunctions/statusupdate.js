@@ -219,6 +219,8 @@ async function sendCoachPush(token, data, copy, collapseId, badge = null) {
           alert: { title: copy.title, body: copy.body },
           sound: 'default',
           'content-available': 1,
+          // Wakes the app's notification service extension, which saves it to today's feed.
+          'mutable-content': 1,
         }, badge),
       },
     },
@@ -459,7 +461,7 @@ functions.http('statusUpdate', async (req, res) => {
                 'apns-push-type': 'alert',
               },
               payload: {
-                aps: withBadgeAps({ sound: 'default' }, badge),
+                aps: withBadgeAps({ sound: 'default', 'mutable-content': 1 }, badge),
               },
             },
           });
@@ -546,7 +548,7 @@ functions.http('statusUpdate', async (req, res) => {
                 'apns-push-type': 'alert',
               },
               payload: {
-                aps: withBadgeAps({ sound: 'default' }, badge),
+                aps: withBadgeAps({ sound: 'default', 'mutable-content': 1 }, badge),
               },
             },
           });

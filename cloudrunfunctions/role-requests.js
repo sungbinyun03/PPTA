@@ -285,6 +285,8 @@ async function sendAlertPush(token, data, title, body, collapseId, badge = null)
             alert: { title, body },
             sound: "default",
             "content-available": 1,
+            // Wakes the app's notification service extension, which saves it to today's feed.
+            "mutable-content": 1,
           }, badge),
         },
       },

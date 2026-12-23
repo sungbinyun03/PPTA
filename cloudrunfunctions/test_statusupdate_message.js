@@ -284,3 +284,8 @@ test('settings change from an older app, or with bad details, gets the generic c
   assert.deepStrictEqual(await settingsAlert({ event: 'limitChanged', fromMinutes: 'x' }), generic);
   assert.deepStrictEqual(await settingsAlert({ event: 'levelChanged', level: 'Off' }), generic);
 });
+
+test('alert pushes wake the notification service extension (today feed)', async () => {
+  assert.strictEqual(await call(mercy()), 200);
+  assert.strictEqual(sent[0].apns.payload.aps['mutable-content'], 1);
+});

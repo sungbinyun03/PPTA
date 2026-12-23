@@ -155,6 +155,7 @@ test('send creates a pending doc with an id field and pushes the requestee', asy
   assert.equal(sent[0].data.type, 'friendRequestReceived');
   assert.equal(sent[0].apns.payload.aps.alert.title, 'Friend Request');
   assert.equal(sent[0].apns.payload.aps.alert.body, 'Alice Smith sent you a Friend request. 👋');
+  assert.equal(sent[0].apns.payload.aps['mutable-content'], 1);
 });
 
 test('sending twice is idempotent: one doc, one push', async () => {
