@@ -136,7 +136,7 @@ struct UpdateRequiredView: View {
             Text("Update required")
                 .font(.custom("BambiBold", size: 30))
                 .foregroundColor(.primary)
-            Text("This version of PPTA is no longer supported. Update to keep using it.")
+            Text("This version of PPTA is no longer supported. Update through TestFlight to keep using it.")
                 .font(.custom("Satoshi-Variable", size: 16))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
