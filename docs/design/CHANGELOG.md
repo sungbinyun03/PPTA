@@ -12,6 +12,8 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
   phone showed today, with its note, newest first; clears at midnight (features/today-feed.md).
 - **Changed** server: every alert push now wakes the notification service extension
   (`mutable-content`), so the feed is saved while PPTA is closed. Wording unchanged.
+- **Added** with notifications off, Today shows `Notifications are off` / `Turn on notifications (even
+  in quiet mode) so Today shows what your Peers do.` / `Turn On`.
 - Why: one place to see the day's Peer activity without a server log yet.
 
 ## 2026-12-20: Today's notes on the Peer's profile; no pop-open notes

@@ -18,6 +18,9 @@ A list on Home of every notification this phone showed today, with its note. Sto
   - When Home appears or the app comes to the front, anything still in Notification Center is
     copied in.
 - Not saved: anything when notifications are off for PPTA; a push that never reached the phone.
+- Notifications off (quiet counts as on): a card above the list asks to turn them on. `Turn On`
+  shows iOS's prompt if PPTA never asked, otherwise opens PPTA's notification settings. It goes
+  away once they're on (checked whenever Home appears or the app comes to the front).
 
 ## Copy
 
@@ -26,6 +29,7 @@ A list on Home of every notification this phone showed today, with its note. Sto
 | Header | `Today` |
 | Empty | `Nothing yet today.` |
 | Expand / collapse | `Show all (N)` / `Show less` |
+| Notifications off | `Notifications are off` / `Turn on notifications (even in quiet mode) so Today shows what your Peers do.` / `Turn On` |
 
 Rows use the notification's own title and body (see the notification copy tables).
 
@@ -36,6 +40,9 @@ Rows use the notification's own title and body (see the notification copy tables
   redesign.
 - 2026-12-23: Every server alert push wakes the notification service extension (`mutable-content`)
   so the feed is complete while PPTA is closed.
+
+- 2026-12-23: With notifications off, Today asks to turn them on, in the permissions wording
+  (turn on, quiet counts as on).
 
 ## Where it lives
 

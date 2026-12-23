@@ -4,7 +4,8 @@
 //
 //  The "Today" list on Home, between the Peers row and Daily Screen Time: every notification this
 //  phone showed today, newest first, with its note when it had one (it's in the body, in quotes).
-//  Stored on the phone (`TodayFeed`), so it clears at midnight. Read-only.
+//  Stored on the phone (`TodayFeed`), so it clears at midnight. Read-only. With notifications off
+//  nothing arrives to be saved, so the list asks the user to turn them on (quiet counts as on).
 //
 
 import SwiftUI
@@ -13,6 +14,7 @@ import UserNotifications
 struct TodayFeedView: View {
     @State private var items: [TodayFeed.Item] = []
     @State private var showAll = false
+    @ObservedObject private var permissions = PermissionsMonitor.shared
     @Environment(\.scenePhase) private var scenePhase
 
     /// Shown before "Show all".
@@ -24,6 +26,10 @@ struct TodayFeedView: View {
             Text("Today")
                 .font(.custom("SatoshiVariable-Bold_Light", size: 20))
                 .padding(.horizontal, 35)
+
+            if !permissions.notifications.locksWorkWhileClosed {
+                notificationsOffCard
+            }
 
             if items.isEmpty {
                 Text("Nothing yet today.")
@@ -64,6 +70,39 @@ struct TodayFeedView: View {
         }
     }
 
+    /// Notifications off (or never asked): nothing reaches the phone, so nothing can be saved here.
+    private var notificationsOffCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Notifications are off")
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.primary)
+            Text("Turn on notifications (even in quiet mode) so Today shows what your Peers do.")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Task {
+                    switch NotificationAction(permissions.notifications) {
+                    case .askForAlerts: await permissions.requestAlerts()
+                    case .openSettings: permissions.openNotificationSettings()
+                    case .none: break
+                    }
+                }
+            } label: {
+                Text("Turn On")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(primaryColor)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(primaryColor.opacity(0.1)))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.orange.opacity(0.1)))
+        .padding(.horizontal, 20)
+    }
+
     private var visibleItems: [TodayFeed.Item] {
         showAll ? items : Array(items.prefix(collapsedCount))
     }
@@ -96,6 +135,7 @@ struct TodayFeedView: View {
     /// that no code path saw (e.g. arrived on a build without the extension flag).
     private func refresh(sweep: Bool) {
         guard sweep else { items = TodayFeed.items(); return }
+        Task { await permissions.refresh() }
         UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
             for n in delivered { TodayFeed.record(n.request, at: n.date) }
             DispatchQueue.main.async { items = TodayFeed.items() }
