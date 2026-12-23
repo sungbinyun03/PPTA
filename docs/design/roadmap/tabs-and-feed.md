@@ -26,6 +26,10 @@ Three tabs:
 - 2026-11-21: **Screen Time tab layout:** today's usage on top (ring, breakdown), your raw stats below
   with today / week / year / all time. Settings stays for settings.
 
+## Built so far
+- 2026-12-23: A phone-only `Today` list on Home (features/today-feed.md): every notification this
+  phone showed today. A stand-in for the feed until the tabs redesign and a server log.
+
 ## Open questions
 
 ## Server activity log (explored 2026-12-20, not built)

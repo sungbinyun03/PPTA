@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import UserNotifications
 
 enum ActionMessage {
     /// Client cap in `Character`s (grapheme clusters), so an emoji counts as 1 and is never cut mid-sequence.
@@ -179,5 +180,79 @@ enum ReceivedNotes {
 
     private static func save(_ entries: [Entry], _ defaults: UserDefaults) {
         if let data = try? JSONEncoder().encode(entries) { defaults.set(data, forKey: storageKey) }
+    }
+}
+
+// MARK: - Today's feed (on this phone)
+
+/// Every notification this phone showed today (title and body, so a note in quotes comes with it),
+/// newest first, for the "Today" list on Home. Kept in the App Group like `ReceivedNotes` and pruned
+/// to the device's local day, so it clears at midnight.
+///
+/// Recorded wherever a notification passes through our code, keyed by its request identifier so
+/// the sources never double up: the notification service extension (every server alert push carries
+/// `mutable-content`, so this runs even with PPTA closed), the app's own local notifications
+/// (`NotificationManager`, the DeviceActivity monitor), the app's foreground and tap handlers, and a
+/// sweep of Notification Center when the app comes to the front. Nothing is recorded if
+/// notifications are off for PPTA. Compiled into the app, the NSE and the monitor.
+enum TodayFeed {
+    struct Item: Codable, Equatable, Identifiable {
+        let id: String
+        let title: String
+        let body: String
+        let at: Date
+    }
+
+    /// Posted (in the process that recorded it) after a new item is saved.
+    static let didChange = Notification.Name("TodayFeed.didChange")
+
+    private static let storageKey = "todayFeed.items"
+    /// Plenty for a day; the oldest drop off past this.
+    static let maxItems = 150
+
+    @discardableResult
+    static func record(id: String, title: String, body: String, at: Date = Date(),
+                       defaults: UserDefaults? = ReceivedNotes.sharedDefaults, now: Date = Date(),
+                       calendar: Calendar = .current) -> Bool {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let body = body.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let defaults, !id.isEmpty, !(title.isEmpty && body.isEmpty),
+              at >= calendar.startOfDay(for: now) else { return false }
+        var items = pruned(load(defaults), now: now, calendar: calendar)
+        guard !items.contains(where: { $0.id == id }) else { return false }
+        items.append(Item(id: id, title: title, body: body, at: min(at, now)))
+        items.sort { $0.at > $1.at }
+        save(Array(items.prefix(maxItems)), defaults)
+        NotificationCenter.default.post(name: didChange, object: nil)
+        return true
+    }
+
+    /// A notification request, as the extension, the handlers or Notification Center hand it over.
+    @discardableResult
+    static func record(_ request: UNNotificationRequest, at: Date = Date(),
+                       defaults: UserDefaults? = ReceivedNotes.sharedDefaults) -> Bool {
+        record(id: request.identifier, title: request.content.title, body: request.content.body, at: at,
+               defaults: defaults)
+    }
+
+    /// Today's items, newest first.
+    static func items(defaults: UserDefaults? = ReceivedNotes.sharedDefaults, now: Date = Date(),
+                      calendar: Calendar = .current) -> [Item] {
+        guard let defaults else { return [] }
+        return pruned(load(defaults), now: now, calendar: calendar).sorted { $0.at > $1.at }
+    }
+
+    static func pruned(_ items: [Item], now: Date, calendar: Calendar) -> [Item] {
+        let start = calendar.startOfDay(for: now)
+        return items.filter { $0.at >= start }
+    }
+
+    private static func load(_ defaults: UserDefaults) -> [Item] {
+        guard let data = defaults.data(forKey: storageKey) else { return [] }
+        return (try? JSONDecoder().decode([Item].self, from: data)) ?? []
+    }
+
+    private static func save(_ items: [Item], _ defaults: UserDefaults) {
+        if let data = try? JSONEncoder().encode(items) { defaults.set(data, forKey: storageKey) }
     }
 }

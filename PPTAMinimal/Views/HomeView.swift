@@ -36,6 +36,7 @@ struct HomeView: View {
                         SetupCardView()
                         statusCard
                         TraineeCoachView()
+                        TodayFeedView()
                         reportSection
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -40,6 +40,8 @@ class NotificationService: UNNotificationServiceExtension {
         content = request.content
 
         let payload = request.content.userInfo
+        // Today's feed on Home: every alert push wakes this extension, even with PPTA closed.
+        TodayFeed.record(request)
         // Keep today's note for the Peer's profile, even though PPTA may be closed. Only pushes for
         // the signed-in account (a lock / extra-time push names the recipient in `uid`).
         if let uid = payload["uid"] as? String, uid == LocalSettingsStore.loadCurrentUserId() {

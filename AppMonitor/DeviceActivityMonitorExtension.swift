@@ -181,6 +181,7 @@ class DeviceActivityMonitorExtension: DeviceActivityMonitor {
             trigger: nil
         )
         UNUserNotificationCenter.current().add(request, withCompletionHandler: nil)
+        TodayFeed.record(request)
     }
 
     // MARK: - Backend status update

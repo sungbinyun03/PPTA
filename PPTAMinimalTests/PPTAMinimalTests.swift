@@ -848,3 +848,30 @@ struct ReceivedNotesTests {
         #expect(ReceivedNotes.today(from: "kim", defaults: d).map(\.line) == ["🛐 just 10"])
     }
 }
+
+struct TodayFeedTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private var cal: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }
+    private func store() -> UserDefaults { UserDefaults(suiteName: "TodayFeedTests.\(UUID().uuidString)")! }
+
+    @Test func newestFirstOncePerNotification() {
+        let d = store()
+        #expect(TodayFeed.record(id: "a", title: "Sam", body: "Locked your apps 🔒 \u{201C}phone down\u{201D}",
+                                 at: now.addingTimeInterval(-600), defaults: d, now: now, calendar: cal))
+        #expect(TodayFeed.record(id: "b", title: "Kim", body: "Hit their limit", at: now.addingTimeInterval(-60),
+                                 defaults: d, now: now, calendar: cal))
+        // The extension and Notification Center both hand over the same request: once.
+        #expect(!TodayFeed.record(id: "a", title: "Sam", body: "x", defaults: d, now: now, calendar: cal))
+        #expect(!TodayFeed.record(id: "c", title: " ", body: "", defaults: d, now: now, calendar: cal))
+        #expect(TodayFeed.items(defaults: d, now: now, calendar: cal).map(\.id) == ["b", "a"])
+    }
+
+    @Test func clearsAtMidnight() {
+        let d = store()
+        let start = cal.startOfDay(for: now)
+        #expect(!TodayFeed.record(id: "old", title: "Sam", body: "yesterday", at: start.addingTimeInterval(-60),
+                                  defaults: d, now: now, calendar: cal))
+        TodayFeed.record(id: "new", title: "Sam", body: "today", defaults: d, now: now, calendar: cal)
+        #expect(TodayFeed.items(defaults: d, now: start.addingTimeInterval(86_400 + 60), calendar: cal).isEmpty)
+    }
+}

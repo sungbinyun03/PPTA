@@ -290,6 +290,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     ) {
         // An ask for more time doesn't wake the app or the NSE; this is where it lands while open.
         ReceivedNotes.record(fromPush: notification.request.content.userInfo)
+        TodayFeed.record(notification.request, at: notification.date)
         Task { @MainActor in
             await UserSettingsManager.shared.applyPendingStatusIfNeeded()
         }
@@ -303,6 +304,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
         ReceivedNotes.record(fromPush: response.notification.request.content.userInfo)
+        TodayFeed.record(response.notification.request, at: response.notification.date)
         let type = response.notification.request.content.userInfo["type"] as? String
         if type == ShieldHandoff.requestMoreTimeType {
             Task { @MainActor in

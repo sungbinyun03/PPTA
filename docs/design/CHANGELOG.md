@@ -6,6 +6,14 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+
+## 2026-12-23: Today feed on Home
+- **Added** a `Today` list on Home (between Peers and Daily Screen Time): every notification the
+  phone showed today, with its note, newest first; clears at midnight (features/today-feed.md).
+- **Changed** server: every alert push now wakes the notification service extension
+  (`mutable-content`), so the feed is saved while PPTA is closed. Wording unchanged.
+- Why: one place to see the day's Peer activity without a server log yet.
+
 ## 2026-12-20: Today's notes on the Peer's profile; no pop-open notes
 - **Changed** a Peer's profile lists all their notes to you from today, newest first, with the
   action's emoji (lock, 10 more minutes, ask for time); cleared at midnight. Kept on the phone (App

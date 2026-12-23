@@ -1,0 +1,108 @@
+//
+//  TodayFeedView.swift
+//  PPTAMinimal
+//
+//  The "Today" list on Home, between the Peers row and Daily Screen Time: every notification this
+//  phone showed today, newest first, with its note when it had one (it's in the body, in quotes).
+//  Stored on the phone (`TodayFeed`), so it clears at midnight. Read-only.
+//
+
+import SwiftUI
+import UserNotifications
+
+struct TodayFeedView: View {
+    @State private var items: [TodayFeed.Item] = []
+    @State private var showAll = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// Shown before "Show all".
+    private let collapsedCount = 5
+    private let primaryColor = Color("primaryColor")
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Today")
+                .font(.custom("SatoshiVariable-Bold_Light", size: 20))
+                .padding(.horizontal, 35)
+
+            if items.isEmpty {
+                Text("Nothing yet today.")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .padding(.horizontal, 35)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(visibleItems.enumerated()), id: \.element.id) { index, item in
+                        if index > 0 {
+                            Divider().padding(.leading, 16)
+                        }
+                        row(item)
+                    }
+                    if items.count > collapsedCount {
+                        Divider()
+                        Button {
+                            withAnimation(.easeOut(duration: 0.2)) { showAll.toggle() }
+                        } label: {
+                            Text(showAll ? "Show less" : "Show all (\(items.count))")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundColor(primaryColor)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(primaryColor.opacity(0.1)))
+                .padding(.horizontal, 20)
+            }
+        }
+        .padding(.vertical, 8)
+        .onAppear { refresh(sweep: true) }
+        .onReceive(NotificationCenter.default.publisher(for: TodayFeed.didChange).receive(on: DispatchQueue.main)) { _ in refresh(sweep: false) }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { refresh(sweep: true) }
+        }
+    }
+
+    private var visibleItems: [TodayFeed.Item] {
+        showAll ? items : Array(items.prefix(collapsedCount))
+    }
+
+    private func row(_ item: TodayFeed.Item) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                if !item.title.isEmpty {
+                    Text(item.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                }
+                if !item.body.isEmpty {
+                    Text(item.body)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            Text(item.at, style: .time)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    /// Reloads from the store. With `sweep`, first copies in anything still in Notification Center
+    /// that no code path saw (e.g. arrived on a build without the extension flag).
+    private func refresh(sweep: Bool) {
+        guard sweep else { items = TodayFeed.items(); return }
+        UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
+            for n in delivered { TodayFeed.record(n.request, at: n.date) }
+            DispatchQueue.main.async { items = TodayFeed.items() }
+        }
+    }
+}
+
+#Preview {
+    TodayFeedView()
+}
