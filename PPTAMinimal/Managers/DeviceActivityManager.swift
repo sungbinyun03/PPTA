@@ -426,13 +426,15 @@ class DeviceActivityManager {
     /// (`notTracking`, `emptySelection`) must not read as applied.
     @MainActor
     @discardableResult
-    func handleRemoteLock(from coach: String, coachUID: String?, pushShowsBanner: Bool = false, message: String? = nil) async -> LockOutcome {
+    func handleRemoteLock(from coach: String, coachUID: String?, pushShowsBanner: Bool = false, message: String? = nil,
+                          coachFullName: String? = nil) async -> LockOutcome {
         let outcome = applyLockLocally(LocalSettingsStore.load(), coach: coach)
         guard outcome == .applied else { return outcome }
 
         if !pushShowsBanner {
+            // Full name in the title, like the server's banner.
             NotificationManager.shared.sendNotification(
-                title: coach,
+                title: coachFullName ?? coach,
                 body: ActionMessage.lockNotificationBody(message: message)
             )
         }
@@ -462,13 +464,14 @@ class DeviceActivityManager {
     /// See `handleRemoteLock` for `pushShowsBanner` and why this is awaitable.
     @MainActor
     @discardableResult
-    func handleRemoteUnlock(from coach: String, coachUID: String?, pushShowsBanner: Bool = false, message: String? = nil) async -> LockOutcome {
+    func handleRemoteUnlock(from coach: String, coachUID: String?, pushShowsBanner: Bool = false, message: String? = nil,
+                            coachFullName: String? = nil) async -> LockOutcome {
         let outcome = applyUnlockLocally(LocalSettingsStore.load())
         guard outcome == .applied else { return outcome }
 
         if !pushShowsBanner {
             NotificationManager.shared.sendNotification(
-                title: coach,
+                title: coachFullName ?? coach,
                 body: ActionMessage.snoozeNotificationBody(message: message, minutes: UnlockGrace.durationMinutes)
             )
         }

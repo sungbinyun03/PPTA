@@ -76,7 +76,7 @@ else lives in `docs/agent/`.
 | Loading | `.task { }` modifier |
 | Reactive | `.onChange(of:)`, `.onReceive(manager.$published)` |
 | Modals | `.sheet()` / `.fullScreenCover()` |
-| Names in copy | always `String.firstNameOnly` |
+| Names in copy | `String.firstNameOnly` in the app; full name (first and last) in notifications |
 
 **Error handling:** `do/catch` with `AuthViewModel.userFacingMessage(for:)` for user-facing messages.
 Print statements throughout (debug-only, not removed yet).
@@ -133,4 +133,4 @@ Prefer UID-based for any new code.
 - `Color(.tertiarySystemFill)` / `Color(.secondarySystemBackground)` for UI cards
 - Showing email in friend rows — use name + initials only
 - Red for `.attentionNeeded`
-- Full display names in notification copy — always `.firstNameOnly`
+- First names alone in notifications: titles and the acting Peer use the full name (first and last); in-app copy uses `.firstNameOnly`

@@ -42,10 +42,10 @@ The body says what happened. Another coach is named by first name in the body (`
 
 | When | Title | Body |
 |---|---|---|
-| Coach locked them | `Sam Trainee` | `You cut off their apps. 🔒` / `Alex cut off their apps. 🔒` |
+| Coach locked them | `Sam Trainee` | `You cut off their apps. 🔒` / `Alex Coach cut off their apps. 🔒` |
 | Extra time ran out | `Sam Trainee` | `Their 10 minutes ran out, so they're locked again. 🔒` |
 | Other lock | `Sam Trainee` | `Their apps are now locked. 🔒` |
-| Gave them 10 minutes | `Sam Trainee` | `You gave them 10 minutes. ⏳` / `Alex gave them 10 minutes. ⏳` |
+| Gave them 10 minutes | `Sam Trainee` | `You gave them 10 minutes. ⏳` / `Alex Coach gave them 10 minutes. ⏳` |
 | New day (allClear) | none | none |
 
 ### Requests and alerts

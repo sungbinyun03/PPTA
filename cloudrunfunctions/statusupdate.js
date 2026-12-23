@@ -87,9 +87,10 @@ function cleanMessage(raw) {
   return capped || null;
 }
 
-function firstName(name, fallback) {
-  const first = String(name || '').trim().split(/\s+/)[0];
-  return first || fallback;
+/// A person's full name as stored (first and last), for notification copy.
+function fullName(name, fallback) {
+  const full = String(name || '').trim().replace(/\s+/g, ' ');
+  return full || fallback;
 }
 
 // The trainee's daily limit in whole minutes, from userSettings' thresholdHour + thresholdMinutes.
@@ -156,7 +157,7 @@ function settingsChangedGenericCopy(traineeName) {
 // The title is the trainee's full name; the body says what happened. `null` = no banner (allClear is
 // the silent daily reset). Mirrors the app's fallback copy. `limit` (formatLimit) names the limit hit;
 // without it the body leaves the limit out.
-function traineeStatusCopy({ status, cause, traineeName, byFirst, actedBySelf, limit }) {
+function traineeStatusCopy({ status, cause, traineeName, byName, actedBySelf, limit }) {
   const title = traineeName;
   const hit = limit ? `Hit their ${limit} limit.` : 'Hit their time limit.';
   switch (status) {
@@ -167,14 +168,14 @@ function traineeStatusCopy({ status, cause, traineeName, byFirst, actedBySelf, l
         case LOCK_CAUSE.HARDCORE_LIMIT:
           return { title, body: `${hit} They're on Hardcore, so their apps locked themselves. 🔒` };
         case LOCK_CAUSE.COACH:
-          return { title, body: `${actedBySelf ? 'You' : byFirst} cut off their apps. 🔒` };
+          return { title, body: `${actedBySelf ? 'You' : byName} cut off their apps. 🔒` };
         case LOCK_CAUSE.SNOOZE_ENDED:
           return { title, body: "Their 10 minutes ran out, so they're locked again. 🔒" };
         default:
           return { title, body: 'Their apps are now locked. 🔒' };
       }
     case 'snoozedLock':
-      return { title, body: `${actedBySelf ? 'You' : byFirst} gave them 10 minutes. ⏳` };
+      return { title, body: `${actedBySelf ? 'You' : byName} gave them 10 minutes. ⏳` };
     case 'allClear':
       return null;
     default:
@@ -600,7 +601,7 @@ functions.http('statusUpdate', async (req, res) => {
               status: String(status),
               cause: hasCause ? String(cause) : undefined,
               traineeName,
-              byFirst: firstName(byName, 'A Peer'),
+              byName: fullName(byName, 'A Peer'),
               actedBySelf: hasBy && String(by) === coachId,
               limit,
             }),

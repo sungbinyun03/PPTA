@@ -234,10 +234,12 @@ final class LockReconciler {
                     let coach = byName?.firstNameOnly ?? "Your Peer"
                     if isLock {
                         LocalSettingsStore.lockMessage = pushMessage
-                        await DeviceActivityManager.shared.handleRemoteLock(from: coach, coachUID: by, pushShowsBanner: pushShowsBanner, message: pushMessage)
+                        await DeviceActivityManager.shared.handleRemoteLock(from: coach, coachUID: by, pushShowsBanner: pushShowsBanner, message: pushMessage,
+                                                                            coachFullName: Self.fullName(byName))
                     } else {
                         LocalSettingsStore.lockMessage = nil
-                        await DeviceActivityManager.shared.handleRemoteUnlock(from: coach, coachUID: by, pushShowsBanner: pushShowsBanner, message: pushMessage)
+                        await DeviceActivityManager.shared.handleRemoteUnlock(from: coach, coachUID: by, pushShowsBanner: pushShowsBanner, message: pushMessage,
+                                                                              coachFullName: Self.fullName(byName))
                     }
                     return
                 }
@@ -381,12 +383,14 @@ final class LockReconciler {
             // shield context, and both read this.
             LocalSettingsStore.lockMessage = command.message
             outcome = await DeviceActivityManager.shared.handleRemoteLock(
-                from: coach, coachUID: command.by, pushShowsBanner: pushShowsBanner, message: command.message)
+                from: coach, coachUID: command.by, pushShowsBanner: pushShowsBanner, message: command.message,
+                coachFullName: Self.fullName(command.byName))
             if outcome != .applied { LocalSettingsStore.lockMessage = nil }
         case .unlock:
             LocalSettingsStore.lockMessage = nil
             outcome = await DeviceActivityManager.shared.handleRemoteUnlock(
-                from: coach, coachUID: command.by, pushShowsBanner: pushShowsBanner, message: command.message)
+                from: coach, coachUID: command.by, pushShowsBanner: pushShowsBanner, message: command.message,
+                coachFullName: Self.fullName(command.byName))
         }
 
         // An unlock is final whatever happened (re-running it would re-arm grace). A lock that
@@ -478,5 +482,13 @@ final class LockReconciler {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { finish(nil) }
         }
+    }
+}
+
+extension LockReconciler {
+    /// The Peer's full name (first and last) for a banner title, or nil to fall back to the first name.
+    nonisolated static func fullName(_ name: String?) -> String? {
+        let full = (name ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return full.isEmpty ? nil : full
     }
 }

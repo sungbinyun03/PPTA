@@ -289,3 +289,12 @@ test('alert pushes wake the notification service extension (today feed)', async 
   assert.strictEqual(await call(mercy()), 200);
   assert.strictEqual(sent[0].apns.payload.aps['mutable-content'], 1);
 });
+
+test("other Peers see the acting Peer's full name", async () => {
+  settingsFields = { coachIds: ['c1', 'c2'] };
+  lockCommand = { id: 'abc123', action: 'lock' };
+  assert.strictEqual(await call(coachStatus('cutOff', 'abc123')), 200);
+  const bodies = sent.map((m) => m.apns.payload.aps.alert.body);
+  assert.ok(bodies.includes('You cut off their apps. 🔒'));                 // c1 acted
+  assert.ok(bodies.includes('Sam Trainee cut off their apps. 🔒'));         // c2 sees the full name
+});

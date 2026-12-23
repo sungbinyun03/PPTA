@@ -7,6 +7,15 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+
+## 2026-12-23: Full names in every notification
+- **Changed** the acting Peer in other Peers' status notifications is named in full:
+  `Alex Coach gave them 10 minutes. ⏳` / `Alex Coach cut off their apps. 🔒` (statusupdate and the
+  app's fallback copy).
+- **Changed** the phone's own fallback banner for a lock or 10 more minutes (shown only when a push
+  arrives without text) is titled with the Peer's full name, like the server's banner.
+- Why: notifications name people in full, first and last.
+
 ## 2026-12-23: Today feed on Home
 - **Added** a `Today` list on Home (between Peers and Daily Screen Time): every notification the
   phone showed today, with its note, newest first; clears at midnight (features/today-feed.md).

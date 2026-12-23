@@ -151,7 +151,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             let traineeName = Self.fullName(notification["traineeName"], fallback: "Your Peer")
             let cause = notification["cause"] as? String
             let byUID = notification["by"] as? String
-            let byName = (notification["byName"] as? String)?.firstNameOnly ?? "A Peer"
+            let byName = Self.fullName(notification["byName"], fallback: "A Peer")
             // The fan-out reaches every coach, including the one who acted. Show them "You…".
             let actedBySelf = byUID != nil && byUID == Auth.auth().currentUser?.uid
             let actor = actedBySelf ? "You" : byName
