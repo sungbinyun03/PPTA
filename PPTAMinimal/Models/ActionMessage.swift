@@ -186,7 +186,7 @@ enum ReceivedNotes {
 // MARK: - Today's feed (on this phone)
 
 /// Every notification this phone showed today (title and body, so a note in quotes comes with it),
-/// newest first, for the "Today" list on Home. Kept in the App Group like `ReceivedNotes` and pruned
+/// newest first, for the Daily Feed on Home. A dismissed item stays hidden for the rest of the day. Kept in the App Group like `ReceivedNotes` and pruned
 /// to the device's local day, so it clears at midnight.
 ///
 /// Recorded wherever a notification passes through our code, keyed by its request identifier so
@@ -207,6 +207,9 @@ enum TodayFeed {
     static let didChange = Notification.Name("TodayFeed.didChange")
 
     private static let storageKey = "todayFeed.items"
+    /// Ids the user dismissed today, with when. Kept apart from the items so a Notification Center
+    /// sweep can't bring a dismissed one back.
+    private static let dismissedKey = "todayFeed.dismissed"
     /// Plenty for a day; the oldest drop off past this.
     static let maxItems = 150
 
@@ -219,7 +222,8 @@ enum TodayFeed {
         guard let defaults, !id.isEmpty, !(title.isEmpty && body.isEmpty),
               at >= calendar.startOfDay(for: now) else { return false }
         var items = pruned(load(defaults), now: now, calendar: calendar)
-        guard !items.contains(where: { $0.id == id }) else { return false }
+        guard !items.contains(where: { $0.id == id }),
+              loadDismissed(defaults, now: now, calendar: calendar)[id] == nil else { return false }
         items.append(Item(id: id, title: title, body: body, at: min(at, now)))
         items.sort { $0.at > $1.at }
         save(Array(items.prefix(maxItems)), defaults)
@@ -235,11 +239,32 @@ enum TodayFeed {
                defaults: defaults)
     }
 
-    /// Today's items, newest first.
+    /// Today's items that weren't dismissed, newest first.
     static func items(defaults: UserDefaults? = ReceivedNotes.sharedDefaults, now: Date = Date(),
                       calendar: Calendar = .current) -> [Item] {
         guard let defaults else { return [] }
-        return pruned(load(defaults), now: now, calendar: calendar).sorted { $0.at > $1.at }
+        let dismissed = loadDismissed(defaults, now: now, calendar: calendar)
+        return pruned(load(defaults), now: now, calendar: calendar)
+            .filter { dismissed[$0.id] == nil }
+            .sorted { $0.at > $1.at }
+    }
+
+    /// Hides an item for the rest of the day (the small x on its row).
+    static func dismiss(id: String, defaults: UserDefaults? = ReceivedNotes.sharedDefaults, now: Date = Date(),
+                        calendar: Calendar = .current) {
+        guard let defaults else { return }
+        var dismissed = loadDismissed(defaults, now: now, calendar: calendar)
+        dismissed[id] = now
+        if let data = try? JSONEncoder().encode(dismissed) { defaults.set(data, forKey: dismissedKey) }
+        save(pruned(load(defaults), now: now, calendar: calendar).filter { $0.id != id }, defaults)
+        NotificationCenter.default.post(name: didChange, object: nil)
+    }
+
+    private static func loadDismissed(_ defaults: UserDefaults, now: Date, calendar: Calendar) -> [String: Date] {
+        guard let data = defaults.data(forKey: dismissedKey),
+              let all = try? JSONDecoder().decode([String: Date].self, from: data) else { return [:] }
+        let start = calendar.startOfDay(for: now)
+        return all.filter { $0.value >= start }
     }
 
     static func pruned(_ items: [Item], now: Date, calendar: Calendar) -> [Item] {

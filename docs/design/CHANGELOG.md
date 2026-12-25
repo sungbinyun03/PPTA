@@ -8,6 +8,14 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+
+## 2026-12-25: Daily Feed: renamed, dismissable, one state at a time
+- **Changed** `Today` → `Daily Feed`.
+- **Added** a small x on each row dismisses it for the rest of the day.
+- **Changed** with notifications off, the feed shows only `Notifications are off` /
+  `Turn on notifications (even Quiet mode) so that Peer Pressure works correctly with Peers.` /
+  `Turn On`, and no rows.
+
 ## 2026-12-23: Full names in every notification
 - **Changed** the acting Peer in other Peers' status notifications is named in full:
   `Alex Coach gave them 10 minutes. ⏳` / `Alex Coach cut off their apps. 🔒` (statusupdate and the

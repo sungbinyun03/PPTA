@@ -1,12 +1,13 @@
-# Today feed
+# Daily Feed
 
 A list on Home of every notification this phone showed today, with its note. Stored on the phone.
 
 ## Behaviour
 
-- Home order: Peers row, **Today**, Daily Screen Time.
+- Home order: Peers row, then the **Daily Feed**.
 - Each row: the notification's title and body (a note shows in the body, in quotes) and the time.
-  Newest first. The first 5 show; `Show all (N)` expands, `Show less` collapses.
+  Newest first. The first 5 show; `Show all (N)` expands, `Show less` collapses. A small x on each
+  row dismisses it for the rest of the day (it doesn't come back from Notification Center).
 - Clears at the device's local midnight.
 - Read-only.
 - Saved on the phone (App Group, `TodayFeed`), keyed by notification id so nothing doubles up:
@@ -18,18 +19,20 @@ A list on Home of every notification this phone showed today, with its note. Sto
   - When Home appears or the app comes to the front, anything still in Notification Center is
     copied in.
 - Not saved: anything when notifications are off for PPTA; a push that never reached the phone.
-- Notifications off (quiet counts as on): a card above the list asks to turn them on. `Turn On`
-  shows iOS's prompt if PPTA never asked, otherwise opens PPTA's notification settings. It goes
-  away once they're on (checked whenever Home appears or the app comes to the front).
+- Notifications off (quiet counts as on): the feed shows only a card asking to turn them on, no
+  rows. `Turn On` shows iOS's prompt if PPTA never asked, otherwise opens PPTA's notification
+  settings. The rows come back once they're on (checked whenever Home appears or the app comes to
+  the front).
 
 ## Copy
 
 | Where | Copy |
 |---|---|
-| Header | `Today` |
+| Header | `Daily Feed` |
+| Dismiss (accessibility) | `Dismiss` |
 | Empty | `Nothing yet today.` |
 | Expand / collapse | `Show all (N)` / `Show less` |
-| Notifications off | `Notifications are off` / `Turn on notifications (even in quiet mode) so Today shows what your Peers do.` / `Turn On` |
+| Notifications off | `Notifications are off` / `Turn on notifications (even Quiet mode) so that Peer Pressure works correctly with Peers.` / `Turn On` |
 
 Rows use the notification's own title and body (see the notification copy tables).
 
@@ -43,6 +46,9 @@ Rows use the notification's own title and body (see the notification copy tables
 
 - 2026-12-23: With notifications off, Today asks to turn them on, in the permissions wording
   (turn on, quiet counts as on).
+
+- 2026-12-25: Renamed `Today` → `Daily Feed`. Rows can be dismissed. With notifications off the feed
+  shows only the turn-on card, never rows.
 
 ## Where it lives
 

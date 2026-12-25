@@ -2,10 +2,11 @@
 //  TodayFeedView.swift
 //  PPTAMinimal
 //
-//  The "Today" list on Home, between the Peers row and Daily Screen Time: every notification this
-//  phone showed today, newest first, with its note when it had one (it's in the body, in quotes).
-//  Stored on the phone (`TodayFeed`), so it clears at midnight. Read-only. With notifications off
-//  nothing arrives to be saved, so the list asks the user to turn them on (quiet counts as on).
+//  The Daily Feed on Home, under the Peers row: every notification this phone showed today, newest
+//  first, with its note when it had one (it's in the body, in quotes). Stored on the phone
+//  (`TodayFeed`), so it clears at midnight; each row can be dismissed with its small x. With
+//  notifications off nothing arrives to be saved, so the feed shows only a card asking the user to
+//  turn them on (quiet counts as on), never stale rows.
 //
 
 import SwiftUI
@@ -23,15 +24,14 @@ struct TodayFeedView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Today")
+            Text("Daily Feed")
                 .font(.custom("SatoshiVariable-Bold_Light", size: 20))
                 .padding(.horizontal, 35)
 
             if !permissions.notifications.locksWorkWhileClosed {
+                // One or the other: with notifications off the feed can't be complete, so no rows.
                 notificationsOffCard
-            }
-
-            if items.isEmpty {
+            } else if items.isEmpty {
                 Text("Nothing yet today.")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
@@ -76,7 +76,7 @@ struct TodayFeedView: View {
             Text("Notifications are off")
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(.primary)
-            Text("Turn on notifications (even in quiet mode) so Today shows what your Peers do.")
+            Text("Turn on notifications (even Quiet mode) so that Peer Pressure works correctly with Peers.")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -126,6 +126,21 @@ struct TodayFeedView: View {
             Text(item.at, style: .time)
                 .font(.caption)
                 .foregroundColor(.secondary)
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    TodayFeed.dismiss(id: item.id)
+                    items.removeAll { $0.id == item.id }
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(.secondary)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(primaryColor.opacity(0.1)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Dismiss")
+            .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)

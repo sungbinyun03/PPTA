@@ -866,6 +866,16 @@ struct TodayFeedTests {
         #expect(TodayFeed.items(defaults: d, now: now, calendar: cal).map(\.id) == ["b", "a"])
     }
 
+    @Test func dismissedStaysHiddenTodayEvenIfSweptAgain() {
+        let d = store()
+        TodayFeed.record(id: "a", title: "Sam", body: "Locked your apps", at: now, defaults: d, now: now, calendar: cal)
+        TodayFeed.record(id: "b", title: "Kim", body: "Hit their limit", at: now, defaults: d, now: now, calendar: cal)
+        TodayFeed.dismiss(id: "a", defaults: d, now: now, calendar: cal)
+        // Notification Center still holds it; the sweep must not bring it back.
+        #expect(!TodayFeed.record(id: "a", title: "Sam", body: "Locked your apps", at: now, defaults: d, now: now, calendar: cal))
+        #expect(TodayFeed.items(defaults: d, now: now, calendar: cal).map(\.id) == ["b"])
+    }
+
     @Test func clearsAtMidnight() {
         let d = store()
         let start = cal.startOfDay(for: now)
