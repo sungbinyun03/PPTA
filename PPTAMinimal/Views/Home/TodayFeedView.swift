@@ -62,6 +62,9 @@ struct TodayFeedView: View {
                 .padding(.horizontal, 20)
             }
         }
+        // Full width, leading: with only the short empty line, Home's centred VStack would otherwise
+        // shrink this to fit and move the header to the middle.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 8)
         .onAppear { refresh(sweep: true) }
         .onReceive(NotificationCenter.default.publisher(for: TodayFeed.didChange).receive(on: DispatchQueue.main)) { _ in refresh(sweep: false) }
