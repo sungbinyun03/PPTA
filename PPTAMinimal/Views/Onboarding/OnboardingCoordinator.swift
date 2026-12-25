@@ -18,6 +18,7 @@ import FirebaseAuth
 enum OnboardingStep: String, CaseIterable {
     case intro
     case howItWorks
+    case statusColors
     case profile
     case appLimits
     case permissions
@@ -48,7 +49,7 @@ final class OnboardingCoordinator: ObservableObject {
     /// One flow for everyone — new accounts, reinstalls and new phones alike. Returning users see
     /// their saved App Limits pre-filled. The profile step always shows (pre-filled when the name is
     /// known): it also sets the profile picture, which Apple/Google sign-in never supplies.
-    let steps: [OnboardingStep] = [.intro, .howItWorks, .profile, .appLimits, .permissions, .findCoach]
+    let steps: [OnboardingStep] = [.intro, .howItWorks, .statusColors, .profile, .appLimits, .permissions, .findCoach]
 
     /// Zero-based position of the current step, for the page indicator.
     var progressIndex: Int {

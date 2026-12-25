@@ -80,12 +80,54 @@ struct ProgressRingView: View {
     let isTracking: Bool
     let hasViableAppLimits: Bool
     @State private var showAppLimitsInfo = false
+    @State private var showScreenTimeInfo = false
 
     private var isConfigured: Bool { limitMinutes > 0 && isTracking }
 
     private var progress: Double {
         guard limitMinutes > 0 else { return 0 }
         return min(totalDuration / (Double(limitMinutes) * 60.0), 1.0)
+    }
+
+    private var screenTimeInfo: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Today's Screen Time")
+                .font(.custom("Satoshi-Variable", size: 13))
+                .fontWeight(.semibold)
+                .foregroundColor(primary)
+            Text("The total time spent today across all your tracked apps.")
+                .font(.custom("Satoshi-Variable", size: 13))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Ring colors")
+                .font(.custom("Satoshi-Variable", size: 13))
+                .fontWeight(.semibold)
+                .foregroundColor(primary)
+                .padding(.top, 4)
+            colorRow(.green, "Green: All clear", "Within your daily time limit.")
+            colorRow(.red, "Red: Over your limit", "Your Peers are notified and can lock your apps.")
+            colorRow(Color(white: 0.25), "Grey: Locked", "Your apps are locked. Ask a Peer for 10 more minutes.")
+            colorRow(Color(red: 0.2, green: 0.55, blue: 0.95), "Blue: Extra time", "A Peer gave you 10 minutes. Your apps lock again when it runs out.")
+        }
+    }
+
+    private func colorRow(_ color: Color, _ title: String, _ detail: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Circle()
+                .stroke(color, lineWidth: 3)
+                .frame(width: 14, height: 14)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.custom("Satoshi-Variable", size: 13))
+                    .fontWeight(.medium)
+                    .foregroundColor(.primary)
+                Text(detail)
+                    .font(.custom("Satoshi-Variable", size: 12))
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private var statusColor: Color {
@@ -130,14 +172,27 @@ struct ProgressRingView: View {
                 }
             }
 
-            // "Today's Screen Time" caption removed — explained by the "?" on the Daily Screen Time
-            // header instead.
             HStack(spacing: 5) {
                 Text("TODAY'S SCREEN TIME")
                     .font(.custom("Satoshi-Variable", size: 13))
                     .fontWeight(.semibold)
                     .tracking(1.2)
                     .foregroundColor(primary.opacity(0.6))
+                // What the number and the ring colour mean. The colour copy mirrors
+                // `StatusColorGuide` in the app (StatusColorsView.swift); keep them in step.
+                Button { showScreenTimeInfo = true } label: {
+                    Image(systemName: "questionmark.circle")
+                        .font(.system(size: 15))
+                        .foregroundColor(primary.opacity(0.6))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("About Today's Screen Time")
+                .popover(isPresented: $showScreenTimeInfo) {
+                    screenTimeInfo
+                        .padding(16)
+                        .frame(width: 280)
+                        .presentationCompactAdaptation(.popover)
+                }
                 if !hasViableAppLimits {
                     Button { showAppLimitsInfo = true } label: {
                         Image(systemName: "exclamationmark.circle.fill")

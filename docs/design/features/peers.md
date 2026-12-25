@@ -45,7 +45,7 @@ pushes. Plain friends see neither (later they'll see stat updates in the feed; r
 | Friends tab, empty | `Add a Friend to get started. Friends can become your Peers.` |
 | Home row title | `Peers` |
 | Home tip, no peers | `Add a Friend, then open their profile and tap Add as Peer. Peers hold each other accountable.` |
-| Home tip, a peer hit their limit | `A Peer hit their Screen Time limit (orange ring). Open their profile and lock them!` |
+| Home tip, a peer hit their limit | `A Peer hit their Screen Time limit (red ring). Open their profile and lock them!` |
 | Home tip, you're locked (no badge) | `Open a Peer's profile and tap Ask for 10 Min.` |
 | Avatar tip, peer not set up | `This Peer hasn't fully set their App Limits yet — remind them to get set up so they can start locking in!` |
 | Setup card item | `Peers` |
@@ -64,6 +64,25 @@ Other copy changed from coach/trainee to peer: see the CHANGELOG entry (2026-11-
 | 2 | `Add Friends` | `Find them by phone number. Friends get high-level updates on how you're doing (Coming Soon).` |
 | 3 | `Make Friends your Peers` | `Peers keep you accountable day to day. Open their profile and tap Add as Peer.` |
 
+### How It Works, second page: What the Colors Mean
+
+Shown after the steps: in onboarding as its own step (`Next` on the steps page), and from Settings →
+How It Works via `Next` (Back returns to the steps). The Screen Time tab's `?` next to
+`TODAY'S SCREEN TIME` repeats the colour rows.
+
+Title `What the Colors Mean`. Message `The ring around your picture, and around each Peer's, shows where you stand today.`
+
+| Ring | Title | Detail |
+|---|---|---|
+| green | `Green: All clear` | `Within your daily time limit.` |
+| red | `Red: Over your limit` | `Your Peers are notified and can lock your apps.` |
+| dark grey | `Grey: Locked` | `Your apps are locked. Ask a Peer for 10 more minutes.` |
+| blue | `Blue: Extra time` | `A Peer gave you 10 minutes. Your apps lock again when it runs out.` |
+
+Footer: `No ring means App Limits are off, so there's nothing to show.`
+
+Screen Time tab popover: `Today's Screen Time` / `The total time spent today across all your tracked apps.`, then `Ring colors` and the four rows above.
+
 ## Decisions
 
 - 2026-11-21: Peers tier (two-way), request + accept, called "peer", cap 10, all coach/trainee links
@@ -76,6 +95,9 @@ Other copy changed from coach/trainee to peer: see the CHANGELOG entry (2026-11-
 - 2026-11-22: Forced update: Firestore `config/app.minimumBuild`; older builds see "Update required".
   Builds before 6 don't have the check and are expired in TestFlight once build 6 is available to
   every group.
+- 2026-12-25: Home shows no status banners (Not Tracking, All Clear, Limits Exceeded, Apps Locked,
+  Extra Time); the setup card covers App Limits not being set up. The profile ring shows status, explained on How It
+  Works → What the Colors Mean.
 - 2026-11-23: **Friend and Peer are capitalised** in all user-facing copy (app, extensions, server
   pushes and errors), taglines included, because they're app terms. "Peer Pressure" is the brand.
 - 2026-11-23: How It Works step 2 mentions Friends' high-level updates with `(Coming Soon)` until the

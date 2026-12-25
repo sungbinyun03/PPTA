@@ -113,7 +113,6 @@ struct ReportView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     infoRow("Commitment Streak", "How long you've kept your current App Limits unchanged.")
                     infoRow("Clean Streak", "How long since a Peer last locked you. (Coming soon.)")
-                    infoRow("Today's Screen Time", "Your total time today across your tracked apps.")
                 }
                 .padding(16)
                 .frame(width: 280)

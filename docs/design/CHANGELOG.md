@@ -11,6 +11,27 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+## 2026-12-25: Colour titles capitalised; Home spacing
+- **Changed** colour titles read `Green: All clear`, `Red: Over your limit`, `Grey: Locked`,
+  `Blue: Extra time` (How It Works and the Screen Time `?`).
+- **Changed** Home: more space above the Peers header and between it and the circles, matching the
+  Daily Feed's spacing.
+- **Fixed** the Peers tip said `(orange ring)`; the over-limit ring is red.
+- **Removed** the Not Tracking banner on Home too; the setup card already covers App Limits not
+  being set up.
+
+## 2026-12-25: What the Colors Mean; Home status banners removed
+- **Added** a second How It Works page, `What the Colors Mean` (green all clear, red over your
+  limit, grey locked, blue extra time; no ring = App Limits off). Onboarding gets it as its own step
+  after the steps; Settings → How It Works reaches it with `Next`. Copy in features/peers.md.
+- **Added** a `?` next to `TODAY'S SCREEN TIME` on the Screen Time tab: what the number is, plus
+  the ring colours. Its row was dropped from the Commitment Streak popover.
+- **Removed** the status banners on Home (All Clear, Limits Exceeded, Apps Locked, Extra Time).
+  The setup banner (Not Tracking) stays.
+- **Fixed** the profile ring entry below, which named the wrong colours.
+- Why: the ring on your picture now carries your status on every tab, so the banners repeated it;
+  the colours needed explaining somewhere people look.
+
 ## 2026-12-25: "Screen Time" written as two capitalised words everywhere
 - **Changed** every in-app string, notification and design doc now says `Screen Time` (was
   `screen time`): the halfway / 5 min / 2 min warnings, the Home limit banner and Peer tip, the
@@ -24,7 +45,7 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 ## 2026-12-25: Your status ring on your profile picture
 - **Added** the profile picture at the top left (every tab) carries your own status ring, in the
-  same colours as the Peer circles: orange when you hit your limit, red when locked, blue during
+  same colours as the Peer circles: red when over your limit, dark grey when locked, blue during
   extra time, green when all clear; none while App Limits are off.
 - Why: see your own state from any tab now that Screen Time has its own tab.
 

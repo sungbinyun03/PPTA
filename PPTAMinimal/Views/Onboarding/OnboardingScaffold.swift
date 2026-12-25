@@ -24,7 +24,7 @@ struct OnboardingScaffold<Content: View>: View {
     let title: String
     var message: String?
 
-    /// nil hides the button (e.g. How It Works pushed from Settings, where Back is enough).
+    /// nil hides the button (e.g. the colours page pushed from Settings, where Back is enough).
     let primaryTitle: String?
     var primaryDisabled: Bool = false
     let onPrimary: () -> Void

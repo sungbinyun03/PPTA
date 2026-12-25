@@ -90,6 +90,8 @@ struct OnboardingContainerView: View {
             IntroKeyView(coordinator: coordinator)
         case .howItWorks:
             HowItWorksView(coordinator: coordinator)
+        case .statusColors:
+            StatusColorsView(coordinator: coordinator)
         case .profile:
             CreateProfileView(coordinator: coordinator)
         case .appLimits:

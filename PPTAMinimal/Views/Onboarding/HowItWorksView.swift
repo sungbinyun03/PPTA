@@ -11,9 +11,10 @@ import SwiftUI
 
 struct HowItWorksView: View {
     @ObservedObject var coordinator: OnboardingCoordinator
-    /// True when pushed from Settings ("How It Works" row) rather than shown in onboarding: no
-    /// button — the navigation Back button is the way out.
+    /// True when pushed from Settings ("How It Works" row) rather than shown in onboarding. "Next"
+    /// then pushes the colours page itself (onboarding reaches it as its own step instead).
     var standalone: Bool = false
+    @State private var showColors = false
 
     private struct Step {
         let emoji: String
@@ -43,8 +44,10 @@ struct HowItWorksView: View {
         OnboardingScaffold(
             coordinator: coordinator,
             title: "How Peer Pressure Works",
-            primaryTitle: standalone ? nil : "Next",
-            onPrimary: { coordinator.advance() }
+            primaryTitle: "Next",
+            onPrimary: {
+                if standalone { showColors = true } else { coordinator.advance() }
+            }
         ) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
@@ -55,6 +58,9 @@ struct HowItWorksView: View {
                     .padding(.top, 28)
             }
             .padding(.horizontal, 32)
+        }
+        .navigationDestination(isPresented: $showColors) {
+            StatusColorsView(coordinator: coordinator, standalone: true)
         }
     }
 
