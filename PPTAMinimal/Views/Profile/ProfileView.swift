@@ -19,6 +19,11 @@ struct ProfileView: View {
         self.subHeader = subHeader
     }
 
+    /// My status as Peers see it: none while App Limits are off.
+    private var myStatus: TraineeStatus {
+        settingsMgr.userSettings.isTracking ? settingsMgr.userSettings.traineeStatus : .noStatus
+    }
+
     private var settingsNeedAttention: Bool {
         !settingsMgr.userSettings.hasViableAppLimits || settingsMgr.userSettings.pressureLevel == .off
     }
@@ -35,6 +40,17 @@ struct ProfileView: View {
                             profilePicUrl: settingsMgr.userSettings.profileImageURL?.absoluteString,
                             size: 58
                         )
+                        // My own status ring, the same colours as the Peer circles on Home (orange: hit
+                        // my limit, red: locked, blue: extra time, green: all clear), so it shows on
+                        // every tab. Nothing when App Limits are off.
+                        .overlay {
+                            Circle()
+                                .inset(by: -5)
+                                .stroke(myStatus.ringColor ?? .clear, lineWidth: 13)
+                            Circle()
+                                .stroke(myStatus == .noStatus ? .clear : Color(.systemBackground), lineWidth: 5)
+                        }
+                        .padding(6)
                         .overlay(alignment: .bottomTrailing) {
                             if settingsNeedAttention {
                                 Image(systemName: "exclamationmark.circle.fill")

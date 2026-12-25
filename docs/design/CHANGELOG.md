@@ -10,6 +10,13 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+
+## 2026-12-25: Your status ring on your profile picture
+- **Added** the profile picture at the top left (every tab) carries your own status ring, in the
+  same colours as the Peer circles: orange when you hit your limit, red when locked, blue during
+  extra time, green when all clear; none while App Limits are off.
+- Why: see your own state from any tab now that Screen Time has its own tab.
+
 ## 2026-12-25: Screen Time tab
 - **Added** a `Screen Time` tab (hourglass) between Home and Friends: header `Screen Time` /
   `Your tracked apps today`, the Commitment Streak (with the info popover from Home), then today's
