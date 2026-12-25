@@ -28,8 +28,9 @@ struct HomeView: View {
                 ScrollView {
                     VStack(spacing: 8) {
                         SetupCardView()
-                        statusCard
+                        // Same gap above Peers as between the Peers row and Daily Feed.
                         TraineeCoachView()
+                            .padding(.top, 24)
                         TodayFeedView()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -86,102 +87,9 @@ struct HomeView: View {
         }
     }
     
-    // MARK: - Status Banner
-
-    @ViewBuilder
-    private var statusCard: some View {
-        let settings = userSettingsManager.userSettings
-        if !settings.hasViableAppLimits || settings.pressureLevel == .off {
-            // App Limits is the single setup surface (time limit + apps + pressure), so one message
-            // covers every not-set-up case.
-            statusBanner(
-                icon: "exclamationmark.triangle.fill",
-                title: "Not Tracking",
-                message: "App Limits aren't set up. Go to Settings → App Limits to pick your apps, set a daily time limit, and turn App Limits on.",
-                color: Color(.systemGray)
-            )
-        } else {
-            switch settings.traineeStatus {
-            case .allClear:
-                statusBanner(
-                    icon: "checkmark.circle.fill",
-                    title: "All Clear",
-                    message: "You're within your limit and tracking properly.",
-                    color: Color("primaryColor")
-                )
-            case .attentionNeeded:
-                statusBanner(
-                    icon: "exclamationmark.circle.fill",
-                    title: "Limits Exceeded",
-                    message: "You've hit your Screen Time limit. Your Peers have been notified and can lock your apps.",
-                    color: .orange
-                )
-            case .cutOff:
-                statusBanner(
-                    icon: "lock.fill",
-                    title: "Apps Locked",
-                    message: cutOffMessage(for: settings),
-                    color: .red
-                )
-            case .snoozedLock:
-                statusBanner(
-                    icon: "clock",
-                    title: "Extra Time",
-                    message: "A Peer gave you 10 minutes. Apps re-lock when time's up.",
-                    color: TraineeStatus.snoozedLock.ringColor ?? .blue
-                )
-            case .noStatus:
-                EmptyView()
-            }
-        }
-    }
-
-    /// Coach lock (`lockedByName` is set only by a coach lock, never by extra time running out): the note lives
-    /// behind the lock badge on the coach's avatar below, so the banner only points there. If that coach
-    /// isn't in the coach list (removed, or the list hasn't loaded) there is no avatar to point at, so the
-    /// note stays here as before; it comes from the App Group, which the lock path wrote before the status
-    /// write that re-renders this.
-    private func cutOffMessage(for settings: UserSettings) -> String {
-        if let locker = settings.lockedByName, !locker.isEmpty {
-            let first = locker.firstNameOnly
-            if let uid = settings.lockedByUID, statusCenter.coaches.contains(where: { $0.id == uid }) {
-                return statusCenter.coachActions[uid]?.lockNote != nil
-                    ? "\(first) locked your apps. Tap the lock on their avatar below for their note."
-                    : "\(first) locked your apps. Tap their avatar to ask for 10 more minutes."
-            }
-            if let note = ActionMessage.lockBannerText(coachFirstName: first, message: LocalSettingsStore.lockMessage) {
-                return note
-            }
-        }
-        return "A Peer locked your apps. If you need more time, ask a Peer for 10 minutes."
-    }
-
-    /// Compact status strip: dot/icon + title, with the longer explanation as a small secondary line.
-    /// Matte tint of the status color (not a solid block) so it reads as information, not an alert.
-    private func statusBanner(icon: String, title: String, message: String, color: Color) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(color)
-                .frame(height: 16)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .font(.custom("Satoshi-Variable", size: 13))
-                    .fontWeight(.bold)
-                    .foregroundColor(color)
-                Text(message)
-                    .font(.custom("Satoshi-Variable", size: 11))
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(color.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .padding(.horizontal, 24)
-    }
+    // Status banners (Not Tracking, All Clear, Limits Exceeded, Apps Locked, Extra Time) were removed
+    // 2026-12-25: SetupCardView covers App Limits not being set up, the ring on your profile picture
+    // shows your status on every tab, and How It Works → What the Colors Mean explains it.
 
     private func seedPreviewData() {
         // Minimal fake user for AuthViewModel

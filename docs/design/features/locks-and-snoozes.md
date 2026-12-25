@@ -53,8 +53,7 @@ newer lock or extra time replaces them.
 | Note sheet before giving time | `Give Sam 10 minutes?` / `They'll see your note with the extra time.` / button `Give` |
 | Status pill | `Extra time` |
 | Trainee's request button on a coach's profile | `Ask for 10 Min` / `Asked for 10 min` |
-| Home banner while it runs | `Extra Time` / `A Peer gave you 10 minutes. Apps re-lock when time's up.` |
-| Home banner, cut off | `Alex locked your apps. Tap their avatar to ask for 10 more minutes.` / `A Peer locked your apps. If you need more time, ask a Peer for 10 minutes.` |
+| Home banners (Extra Time, Apps Locked) | Removed 2026-12-25; the ring on your profile picture shows the status (blue / grey). |
 | Coach avatar tooltips (trainee) | `Alex gave you 10 minutes. Enjoy the break!` / `Alex locked your apps. Open their profile to ask for 10 more minutes.` / `Alex locked your apps, then gave you 10 minutes.` |
 | Trainee halo tooltip (coach) | `Sam is asking for more time — open their profile to give them 10 minutes.` |
 | Badge tooltips with a note | The Peer's most recent note today, in quotes (e.g. `“phone down”`), whichever action it came with; the sentences above when they sent none today. |

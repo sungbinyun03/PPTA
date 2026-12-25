@@ -25,7 +25,7 @@ How PPTA behaves and why, feature by feature, with every change logged in the
 |---|---|
 | coach / trainee (`coachIds`, `traineeIds`, `roleRequests`, `TraineeCoachView`, `coachActions`) | **peer** (a peer is stored as a mutual coach + trainee link) |
 | snooze (`unlockapp`, `requestSnooze`, `snoozeRequestedCoachIds`) | **give 10 min** (`Give 10 More Minutes`, `Alex gave you 10 minutes`, `Ask for 10 Min`) |
-| `TraineeStatus.snoozedLock` | **Extra time** (status pill, Home banner) |
+| `TraineeStatus.snoozedLock` | **Extra time** (status pill, blue ring) |
 | pressure level (`PressureLevel`, `pressureLevel`, Firestore `selectedMode`, events `pressureOn` / `pressureOff`) | **App Limits On / Off** (On is stored as `Standard`) |
 
 Never put the words snooze, coach or trainee, or Pressure for the On/Off setting, in user-facing copy ("Peer Pressure",
