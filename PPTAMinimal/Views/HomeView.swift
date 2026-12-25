@@ -15,12 +15,6 @@ struct HomeView: View {
     @EnvironmentObject var viewModel: AuthViewModel
     @EnvironmentObject var statusCenter: StatusCenterViewModel
     @ObservedObject var userSettingsManager = UserSettingsManager.shared
-    @State private var isReportViewPresented = false
-    @State private var showPressureLevelInfo = false
-    @State private var showScreenTimeInfo = false
-    /// Re-renders the ring when the user changes settings (App Limits / Pressure Level), so the ring
-    /// rebases immediately. Key matches `DeviceActivityManager.ringResetKey`.
-    @AppStorage("ringResetAt") private var ringResetAt: Double = 0
     private let previewMode: Bool
     
     init(previewMode: Bool = false) {
@@ -37,7 +31,6 @@ struct HomeView: View {
                         statusCard
                         TraineeCoachView()
                         TodayFeedView()
-                        reportSection
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -218,160 +211,6 @@ struct HomeView: View {
 
     }
 
-    
-    private var summaryFilter: DeviceActivityFilter {
-        let selection = userSettingsManager.userSettings.applications
-        // Full day, shown as-is by the report extension. **Must stay identical to
-        // `ReportView.currentFilter`** — same `.daily` segment, interval, and device set — so the
-        // summary ring and the expanded ring compute the same per-app totals and agree to
-        // the second. `.daily` (one bucket = exact day total) rather than `.hourly` (24 buckets summed,
-        // which can round differently). `.id(ringResetAt)` below forces a fresh query on a settings save.
-        let todayInterval = Calendar.current.dateInterval(of: .day, for: .now) ?? DateInterval()
-        if selection.applicationTokens.isEmpty && selection.categoryTokens.isEmpty {
-            return DeviceActivityFilter(
-                segment: .daily(during: todayInterval),
-                users: .all,
-                devices: .init([.iPhone, .iPad])
-            )
-        }
-        return DeviceActivityFilter(
-            segment: .daily(during: todayInterval),
-            users: .all,
-            devices: .init([.iPhone]),
-            applications: selection.applicationTokens,
-            categories: selection.categoryTokens
-        )
-    }
-
-    private var streakLabel: String {
-        let days = StreakCalculator.daysSince(
-            start: userSettingsManager.userSettings.startDailyStreakDate,
-            calendar: .current
-        )
-        guard userSettingsManager.userSettings.isTracking else { return "Commitment Streak: Paused" }
-        return "Commitment Streak: \(days) day\(days == 1 ? "" : "s")"
-    }
-
-    private var reportSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Text("Daily Screen Time")
-                        .font(.custom("BambiBold", size: 22))
-                        .foregroundColor(Color("primaryColor"))
-                    Button { showScreenTimeInfo = true } label: {
-                        Image(systemName: "questionmark.circle")
-                            .font(.system(size: 15))
-                            .foregroundColor(Color("primaryColor").opacity(0.6))
-                            .offset(y: -3)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("About these stats")
-                    .popover(isPresented: $showScreenTimeInfo) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            screenTimeInfoRow(
-                                "Commitment Streak",
-                                "How long you've kept your current App Limits unchanged."
-                            )
-                            screenTimeInfoRow(
-                                "Clean Streak",
-                                "How long since a Peer last locked you. (Coming soon.)"
-                            )
-                            screenTimeInfoRow(
-                                "Today's Screen Time",
-                                "Your total time today across your tracked apps."
-                            )
-                        }
-                        .padding(16)
-                        .frame(width: 280)
-                        .presentationCompactAdaptation(.popover)
-                    }
-                    Spacer()
-                }
-
-                HStack(spacing: 6) {
-                    Text(streakLabel.uppercased())
-                        .font(.custom("Satoshi-Variable", size: 11))
-                        .fontWeight(.semibold)
-                        .tracking(1.2)
-                        .foregroundColor(Color("primaryColor").opacity(0.6))
-                    if !userSettingsManager.userSettings.isTracking {
-                        Button { showPressureLevelInfo = true } label: {
-                            Image(systemName: "exclamationmark.circle.fill")
-                                .font(.system(size: 16))
-                                .foregroundColor(.orange)
-                        }
-                        .buttonStyle(.plain)
-                        .popover(isPresented: $showPressureLevelInfo) {
-                            Text("Go to Settings → App Limits to activate tracking. Without it, your status and streak won't update.")
-                                .font(.subheadline)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(16)
-                                .frame(width: 260)
-                                .presentationCompactAdaptation(.popover)
-                        }
-                    }
-                }
-
-                Group {
-                    if !previewMode {
-                        // `.id(ringResetAt)` forces a brand-new report query whenever the user saves a
-                        // settings change, so the ring picks up the new selection immediately.
-                        // DeviceActivityReport otherwise caches and often won't re-query on its own.
-                        DeviceActivityReport(.init("Summary Ring"), filter: summaryFilter)
-                            .id(ringResetAt)
-                    } else {
-                        Text("Preview mode")
-                            .foregroundColor(.secondary)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .frame(height: 178)
-
-                // Only this label opens the full report — the card itself is not tappable.
-                Button { isReportViewPresented = true } label: {
-                    HStack {
-                        Spacer()
-                        Text("Tap for full breakdown")
-                            .font(.custom("Satoshi-Variable", size: 12))
-                            .fontWeight(.medium)
-                            .foregroundColor(Color("primaryColor").opacity(0.4))
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(Color("primaryColor").opacity(0.4))
-                    }
-                }
-                .buttonStyle(.plain)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color("primaryColor").opacity(0.07))
-        )
-        .padding(.horizontal, 24)
-        .sheet(isPresented: $isReportViewPresented) {
-            NavigationStack {
-                ReportView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(.systemBackground))
-                    .presentationDragIndicator(.visible)
-            }
-        }
-    }
-
-    private func screenTimeInfoRow(_ title: String, _ body: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.custom("Satoshi-Variable", size: 13))
-                .fontWeight(.semibold)
-                .foregroundColor(Color("primaryColor"))
-            Text(body)
-                .font(.custom("Satoshi-Variable", size: 13))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
     
     private func startAlwaysOnMonitoring(with settings: UserSettings) {
         let monitoringKey = "isMonitoringActive"

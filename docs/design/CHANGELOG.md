@@ -9,6 +9,15 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+
+## 2026-12-25: Screen Time tab
+- **Added** a `Screen Time` tab (hourglass) between Home and Friends: header `Screen Time` /
+  `Your tracked apps today`, the Commitment Streak (with the info popover from Home), then today's
+  ring and list of tracked apps.
+- **Removed** the Daily Screen Time card from Home (and its `Tap for full breakdown` sheet).
+- Why: Home becomes social (Peers, Daily Feed); your own numbers get their own tab
+  (roadmap/tabs-and-feed.md).
+
 ## 2026-12-25: Daily Feed: renamed, dismissable, one state at a time
 - **Changed** `Today` → `Daily Feed`.
 - **Added** a small x on each row dismisses it for the rest of the day.

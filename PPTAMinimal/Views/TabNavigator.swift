@@ -67,6 +67,12 @@ struct TabNavigator: View {
                 }
                 .badge(statusVm.trainees.filter { $0.traineeStatus == .attentionNeeded }.count)
                 .tag(0)
+            ScreenTimeView()
+                .tabItem {
+                    Image(systemName: "hourglass")
+                    Text("Screen Time")
+                }
+                .tag(1)
             FriendsView()
                 .tabItem {
                     if friendsBadgeVm.friends.isEmpty {
@@ -78,7 +84,7 @@ struct TabNavigator: View {
                     Text("Friends")
                 }
                 .badge(friendsBadgeVm.incomingRequests.count + roleInbox.incoming.count)
-                .tag(1)
+                .tag(2)
         }
         .environmentObject(roleInbox)
         .environmentObject(statusVm)

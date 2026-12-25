@@ -30,6 +30,10 @@ Three tabs:
 - 2026-12-23: A phone-only `Today` list on Home (features/today-feed.md): every notification this
   phone showed today. A stand-in for the feed until the tabs redesign and a server log.
 
+- 2026-12-25: **Screen Time tab** between Home and Friends: today's full breakdown (ring and app
+  list) with the Commitment Streak and its info popover. The Daily Screen Time card on Home is gone.
+- 2026-12-25: Your profile picture (top left, every tab) carries your own status ring.
+
 ## Open questions
 
 ## Server activity log (explored 2026-12-20, not built)

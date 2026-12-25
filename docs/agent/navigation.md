@@ -26,7 +26,7 @@ account does. Rather than replaying onboarding, a returning user re-grants Scree
 re-confirms apps + limit/pressure. Coaches and trainees are untouched.
 
 ### Main app (TabNavigator)
-Tab 0 Home, tab 1 Friends. Both badged. `AppLimitsView` is shared verbatim between Settings and
+Tab 0 Home, tab 1 Screen Time (`ScreenTimeView`: streak + today's ring and app list), tab 2 Friends. Home and Friends are badged. `AppLimitsView` is shared verbatim between Settings and
 the onboarding `appLimits` step.
 
 ---

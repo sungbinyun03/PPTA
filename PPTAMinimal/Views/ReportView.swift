@@ -14,6 +14,7 @@ struct ReportView: View {
     @State private var authorizationStatus = AuthorizationCenter.shared.authorizationStatus
     @State private var isRequestingPermission = false
     @State private var showPressureLevelInfo = false
+    @State private var showScreenTimeInfo = false
     /// Same key HomeView reads, so the expanded ring rebases in lockstep with the summary ring on a
     /// settings change. Matches `DeviceActivityManager.ringResetKey`.
     @AppStorage("ringResetAt") private var ringResetAt: Double = 0
@@ -100,6 +101,24 @@ struct ReportView: View {
                 .fontWeight(.semibold)
                 .tracking(1.2)
                 .foregroundColor(Color("primaryColor").opacity(0.6))
+            // What the numbers mean (moved here from Home's old Daily Screen Time card).
+            Button { showScreenTimeInfo = true } label: {
+                Image(systemName: "questionmark.circle")
+                    .font(.system(size: 15))
+                    .foregroundColor(Color("primaryColor").opacity(0.6))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("About these stats")
+            .popover(isPresented: $showScreenTimeInfo) {
+                VStack(alignment: .leading, spacing: 12) {
+                    infoRow("Commitment Streak", "How long you've kept your current App Limits unchanged.")
+                    infoRow("Clean Streak", "How long since a Peer last locked you. (Coming soon.)")
+                    infoRow("Today's Screen Time", "Your total time today across your tracked apps.")
+                }
+                .padding(16)
+                .frame(width: 280)
+                .presentationCompactAdaptation(.popover)
+            }
             if !isTracking {
                 Button { showPressureLevelInfo = true } label: {
                     Image(systemName: "exclamationmark.circle.fill")
@@ -122,6 +141,19 @@ struct ReportView: View {
         .padding(.horizontal, 16)
         .padding(.top, 16)
         .padding(.bottom, 8)
+    }
+
+    private func infoRow(_ title: String, _ body: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.custom("Satoshi-Variable", size: 13))
+                .fontWeight(.semibold)
+                .foregroundColor(Color("primaryColor"))
+            Text(body)
+                .font(.custom("Satoshi-Variable", size: 13))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     var body: some View {
