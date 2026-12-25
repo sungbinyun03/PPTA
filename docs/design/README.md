@@ -8,7 +8,7 @@ How PPTA behaves and why, feature by feature, with every change logged in the
 | Feature | Status | File |
 |---|---|---|
 | Coach notifications (what coaches are told, exact copy) | Live | [features/coach-notifications.md](features/coach-notifications.md) |
-| Trainee notifications (screen time warnings, locks) | Live | [features/trainee-notifications.md](features/trainee-notifications.md) |
+| Trainee notifications (Screen Time warnings, locks) | Live | [features/trainee-notifications.md](features/trainee-notifications.md) |
 | Peers (two-way accountability; replaced coach/trainee) | Live | [features/peers.md](features/peers.md) |
 | Announcements and forced update (`config/app`) | Build 6 | [features/announcements.md](features/announcements.md) |
 | Daily Feed (notifications of the day on Home) | Built, not released | [features/today-feed.md](features/today-feed.md) |

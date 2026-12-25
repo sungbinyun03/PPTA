@@ -23,7 +23,7 @@ struct TimeLimitSheetView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 20) {
-                Text("Set your daily screen time limit.")
+                Text("Set your daily Screen Time limit.")
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
                     .foregroundColor(.secondary)

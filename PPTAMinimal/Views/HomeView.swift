@@ -113,7 +113,7 @@ struct HomeView: View {
                 statusBanner(
                     icon: "exclamationmark.circle.fill",
                     title: "Limits Exceeded",
-                    message: "You've hit your screen time limit. Your Peers have been notified and can lock your apps.",
+                    message: "You've hit your Screen Time limit. Your Peers have been notified and can lock your apps.",
                     color: .orange
                 )
             case .cutOff:

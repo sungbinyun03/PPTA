@@ -23,7 +23,7 @@ else lives in `docs/agent/`.
 | State management | `docs/agent/state-management.md` |
 | Services & Managers API | `docs/agent/services-managers.md` |
 | Firebase / Firestore | `docs/agent/firebase-firestore.md` |
-| DeviceActivity & ScreenTime | `docs/agent/device-activity.md` |
+| DeviceActivity & Screen Time | `docs/agent/device-activity.md` |
 | Navigation | `docs/agent/navigation.md` |
 | Key enums & constants | `docs/agent/key-enums-constants.md` |
 | Pre-launch status | `docs/agent/pre-launch-status.md` |
@@ -42,7 +42,7 @@ else lives in `docs/agent/`.
 
 ## 1. Project Overview
 
-**PPTA** (Peer Pressure The App) is a peer accountability iOS app for digital wellness and screen time reduction.
+**PPTA** (Peer Pressure The App) is a peer accountability iOS app for digital wellness and Screen Time reduction.
 
 **Core loop:**
 - Users select apps to monitor and set a daily time limit (e.g., 1h 30m)

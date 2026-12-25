@@ -42,15 +42,14 @@ struct ProfileView: View {
                         )
                         // My own status ring, the same colours as the Peer circles on Home (orange: hit
                         // my limit, red: locked, blue: extra time, green: all clear), so it shows on
-                        // every tab. Nothing when App Limits are off.
+                        // every tab. A thin line with a small gap around the picture. It's an overlay,
+                        // so the picture keeps its size and the header layout doesn't move; the ring
+                        // reaches 4pt past the picture's edge. Nothing when App Limits are off.
                         .overlay {
                             Circle()
-                                .inset(by: -5)
-                                .stroke(myStatus.ringColor ?? .clear, lineWidth: 13)
-                            Circle()
-                                .stroke(myStatus == .noStatus ? .clear : Color(.systemBackground), lineWidth: 5)
+                                .inset(by: -4)
+                                .strokeBorder(myStatus.ringColor ?? .clear, lineWidth: 2)
                         }
-                        .padding(6)
                         .overlay(alignment: .bottomTrailing) {
                             if settingsNeedAttention {
                                 Image(systemName: "exclamationmark.circle.fill")

@@ -92,7 +92,7 @@ struct TraineeCoachView: View {
                                "Add a Friend, then open their profile and tap Add as Peer. Peers hold each other accountable.")
                 } else if viewModel.peers.contains(where: { $0.traineeStatus == .attentionNeeded }) {
                     infoButton(isPresented: $showAttentionInfo,
-                               "A Peer hit their screen time limit (orange ring). Open their profile and lock them!")
+                               "A Peer hit their Screen Time limit (orange ring). Open their profile and lock them!")
                 }
                 // Cut off with no peer's lock (extra time ran out, so no lock badge to tap): nudge them to
                 // ask a peer for more time — shown even with no peers (beside the "add a peer" warning),

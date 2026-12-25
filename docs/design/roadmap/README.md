@@ -36,7 +36,7 @@ Agreed 2026-11-21:
 7. **Ads**: needs the feed and personas to reveal secret ads after the fact. In-app purchases later.
 
 ## Parked for later
-- Screen time totals (approximate, via usage events): `stats.md`.
+- Screen Time totals (approximate, via usage events): `stats.md`.
 - Leaderboard: `tabs-and-feed.md`.
 - Feed reactions: `tabs-and-feed.md`.
 - In-app purchases: `monetization.md`.

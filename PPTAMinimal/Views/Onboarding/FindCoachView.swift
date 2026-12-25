@@ -37,7 +37,7 @@ struct FindCoachView: View {
     private let primaryColor = Color("primaryColor")
 
     private var inviteMessage: String {
-        "Join me on PPTA — I need someone to hold me to my screen time limit."
+        "Join me on PPTA — I need someone to hold me to my Screen Time limit."
     }
 
     var body: some View {

@@ -11,6 +11,17 @@ Newest first. Each entry: what was added, changed, removed or fixed, why, and th
 
 
 
+## 2026-12-25: "Screen Time" written as two capitalised words everywhere
+- **Changed** every in-app string, notification and design doc now says `Screen Time` (was
+  `screen time`): the halfway / 5 min / 2 min warnings, the Home limit banner and Peer tip, the
+  time limit sheet, the onboarding intro and invite text, and the Screen Time report's empty state.
+- Why: match the tab name and how Apple writes it.
+
+## 2026-12-25: Profile status ring is a thin line
+- **Changed** the ring on your profile picture is now a thin line with a small gap around the
+  picture, and the picture is back to its original size.
+- Why: the thick Peer-style ring made the picture bigger and pushed past the header.
+
 ## 2026-12-25: Your status ring on your profile picture
 - **Added** the profile picture at the top left (every tab) carries your own status ring, in the
   same colours as the Peer circles: orange when you hit your limit, red when locked, blue during

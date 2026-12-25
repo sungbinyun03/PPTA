@@ -125,21 +125,21 @@ class DeviceActivityMonitorExtension: DeviceActivityMonitor {
             if event == LimitEvent.halfway {
                 scheduleLocalNotification(
                     title: "Halfway there! ⏳",
-                    body: "You've used half your daily screen time — pace yourself!",
+                    body: "You've used half your daily Screen Time — pace yourself!",
                     identifier: "limit-warning"
                 )
                 return
             } else if event == LimitEvent.fiveMinutes {
                 scheduleLocalNotification(
                     title: "5 minutes left! ⏳",
-                    body: "Just 5 minutes of screen time left today.",
+                    body: "Just 5 minutes of Screen Time left today.",
                     identifier: "limit-warning"
                 )
                 return
             } else if event == LimitEvent.twoMinutes {
                 scheduleLocalNotification(
                     title: "2 minutes left! ⏳",
-                    body: "Only 2 minutes of screen time left today — wrap it up!",
+                    body: "Only 2 minutes of Screen Time left today — wrap it up!",
                     identifier: "limit-warning"
                 )
                 return

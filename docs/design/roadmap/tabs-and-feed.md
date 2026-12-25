@@ -19,7 +19,7 @@ Three tabs:
     friends), to liven things up.
 - 2026-11-21: **Read-only feed** for now. Emoji reactions are the likely next step.
 - 2026-11-21: **No leaderboard for now; parked.** Home already holds the peers row and the feed, so
-  there may be no room. Revisit alongside screen time totals.
+  there may be no room. Revisit alongside Screen Time totals.
 - 2026-11-21: **Your own status moves to the Screen Time tab** (ring, time used vs limit, Pressure,
   lock or extra time). Home is only others. Your profile picture in Home's top-left corner gets the
   same status ring as peers, so your state is still visible at a glance.

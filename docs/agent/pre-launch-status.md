@@ -15,7 +15,7 @@ Covers §15 Pre-launch Status from PPTAMinimal's agent guide. Back to [`../../CL
 - Commitment Streak
 - Reinstall detection + coach notification
 - System notifications for all coach/trainee events
-- ScreenTime report (3 scenes) + settings-change-anchored ring reset
+- Screen Time report (3 scenes) + settings-change-anchored ring reset
 - Onboarding (5 steps, resumable, per-user) + trimmed post-reinstall reconfigure flow
 - Contacts import; profile image upload (Settings)
 - App group bridges (main app ↔ AppMonitor, main app ↔ shield extensions)

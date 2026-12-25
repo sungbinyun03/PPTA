@@ -1,6 +1,6 @@
-Covers §10 DeviceActivity & ScreenTime from PPTAMinimal's agent guide. Back to [`../../CLAUDE.md`](../../CLAUDE.md).
+Covers §10 DeviceActivity & Screen Time from PPTAMinimal's agent guide. Back to [`../../CLAUDE.md`](../../CLAUDE.md).
 
-## 10. DeviceActivity & ScreenTime
+## 10. DeviceActivity & Screen Time
 
 ### Monitoring setup (DeviceActivityManager)
 - Daily activity name: `AppUsageMonitoring`; schedule 00:00–23:59:59, repeating (no `warningTime`)
@@ -69,7 +69,7 @@ restart spammed the coaches.
 Hitting the limit passes `resetStartDate: nil` — `startDailyStreakDate` is the Commitment Streak now,
 so a cutoff must not reset it.
 
-### The screen-time ring reset marker
+### The Screen Time ring reset marker
 `DeviceActivityManager.ringResetKey` = `"ringResetAt"`, written to `UserDefaults.standard` only.
 It drives `@AppStorage` + `.id()` so HomeView/ReportView re-query the report after an App Limits /
 Pressure save (`markRingReset()`). It no longer feeds any usage math.
@@ -106,7 +106,7 @@ Links Firebase only because the shared model files import it; it must never call
 - `savePendingStatus(_:resetStartDate:lockedByName:)` / `consumePendingStatus()` (a pending status also sets `lockedByName`: the coach for an extension-applied lock, nil otherwise)
 - Main app calls `applyPendingStatusIfNeeded()` on app launch (HomeView.onAppear), on every foreground (scenePhase), and when a local notification presents in foreground
 
-### ScreenTime report (PPTAReport extension)
+### Screen Time report (PPTAReport extension)
 
 | Context | Raw value | Filter | View | Purpose |
 |---|---|---|---|---|

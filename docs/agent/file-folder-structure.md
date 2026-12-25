@@ -40,7 +40,7 @@ PPTAMinimal/
 │   ├── NotificationManager.swift     # Local notifications + in-app banners
 │   └── UnlockService.swift           # HMAC-signed Cloud Run URLs for lock/unlock
 ├── Views/
-│   ├── HomeView.swift                # Setup card, status banner, screen-time ring, coach/trainee grid
+│   ├── HomeView.swift                # Setup card, status banner, Peers row, Daily Feed
 │   ├── TabNavigator.swift            # TabView with 2 tabs (Home, Friends)
 │   ├── ReportView.swift              # DeviceActivityReport sheet (weekly trend + total activity)
 │   ├── ContactsPickerView.swift
@@ -74,7 +74,7 @@ PPTAShieldAction/                     # Shield button-tap extension target
 PPTANotificationService/              # Notification service extension: applies coach lock/snooze pushes while PPTA is closed
 └── NotificationService.swift
 
-PPTAReport/                           # ScreenTime report extension target
+PPTAReport/                           # Screen Time report extension target
 ├── PPTAReport.swift                  # Registers the three scenes
 ├── ScreenTimeActivityReport.swift    # ActivityReport / AppDeviceActivity / WeeklyReport
 ├── TotalActivityReport.swift         # .totalActivity scene

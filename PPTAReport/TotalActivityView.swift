@@ -146,7 +146,7 @@ struct ProgressRingView: View {
                     }
                     .buttonStyle(.plain)
                     .popover(isPresented: $showAppLimitsInfo) {
-                        Text("Go to Settings → App Limits to choose which apps count toward your daily screen time.")
+                        Text("Go to Settings → App Limits to choose which apps count toward your daily Screen Time.")
                             .font(.subheadline)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)

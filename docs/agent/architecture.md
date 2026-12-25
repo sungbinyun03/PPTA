@@ -15,7 +15,7 @@ Covers §3 Architecture from PPTAMinimal's agent guide. Back to [`../../CLAUDE.m
 **Framework stack:**
 - SwiftUI (all UI)
 - Firebase Auth, Firestore, Cloud Messaging (FCM), Storage (profile images)
-- FamilyControls + DeviceActivity + ManagedSettings + ManagedSettingsUI (ScreenTime)
+- FamilyControls + DeviceActivity + ManagedSettings + ManagedSettingsUI (Screen Time)
 - CryptoKit (HMAC-SHA256 for Cloud Run request signing)
 - Security / Keychain (reinstall detection)
 - Combine (reactive bindings between managers and viewmodels)

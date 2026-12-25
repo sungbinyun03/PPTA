@@ -45,7 +45,7 @@ pushes. Plain friends see neither (later they'll see stat updates in the feed; r
 | Friends tab, empty | `Add a Friend to get started. Friends can become your Peers.` |
 | Home row title | `Peers` |
 | Home tip, no peers | `Add a Friend, then open their profile and tap Add as Peer. Peers hold each other accountable.` |
-| Home tip, a peer hit their limit | `A Peer hit their screen time limit (orange ring). Open their profile and lock them!` |
+| Home tip, a peer hit their limit | `A Peer hit their Screen Time limit (orange ring). Open their profile and lock them!` |
 | Home tip, you're locked (no badge) | `Open a Peer's profile and tap Ask for 10 Min.` |
 | Avatar tip, peer not set up | `This Peer hasn't fully set their App Limits yet — remind them to get set up so they can start locking in!` |
 | Setup card item | `Peers` |

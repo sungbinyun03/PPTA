@@ -21,7 +21,7 @@ struct IntroKeyView: View {
             coordinator: coordinator,
             illustration: "onb-the-key",
             illustrationHeight: 270,
-            title: "Better screen time habits,\nenforced by Friends.",
+            title: "Better Screen Time habits,\nenforced by Friends.",
             message: "Team up with Friends as Peers. Go over your daily limit and your Peers can lock your apps - and you can do the same for them.",
             primaryTitle: "Get Started",
             onPrimary: { coordinator.advance() }
